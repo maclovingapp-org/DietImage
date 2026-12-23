@@ -109,8 +109,8 @@ Pick the **DietImage** scheme, choose your own team under Signing & Capabilities
 
 ## More free Mac apps from Macloving
 
-- [LyricVdo](https://macloving.app/apps/lyricvdo): Turn a song, its words and a few pictures into a lyric video.
-- [Metadata Kit](https://macloving.app/apps/metadatakit): Fix the dates on your photos and videos, in batches.
+- [LyricVdo](https://github.com/maclovingapp-org/LyricVdo): Turn a song, its words and a few pictures into a lyric video.
+- [Metadata Kit](https://github.com/maclovingapp-org/MetadataKit): Fix the dates on your photos and videos, in batches.
 - [Pixelift AI](https://macloving.app/apps/pixeliftai): Makes photos and videos larger and sharper with AI models that run on your Mac's GPU.
 - [ReelPull](https://macloving.app/apps/reelpull): Paste a link, pull the video home.
 
