@@ -1,0 +1,1238 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@" : {
+
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ found so far" : {
+
+    },
+    "%@ images selected" : {
+
+    },
+    "%@ of %@ finished" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ finished"
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@, in %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, in %2$@"
+          }
+        }
+      }
+    },
+    "%@/%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@/%2$@"
+          }
+        }
+      }
+    },
+    "%@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@…" : {
+
+    },
+    "%lld" : {
+
+    },
+    "%lld day%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld day%2$@"
+          }
+        }
+      }
+    },
+    "%lld failed" : {
+
+    },
+    "%lld image(s) were already compressed lossily in this session. Each lossy pass loses more detail. To try different settings, revert to the original first." : {
+
+    },
+    "%lld originals · %@ · kept %lld days" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld originals · %2$@ · kept %3$lld days"
+          }
+        }
+      }
+    },
+    "%lld percent before" : {
+
+    },
+    "**JPEG XL** and **WebP** usually give the smallest files for the same quality; which one wins depends on the image. **Automatic** encodes each image as JPG, WebP and JPEG XL (and PNG for graphics) and keeps the best: the smallest at the preset's quality, or the highest quality at your file size." : {
+
+    },
+    "**Lossless** keeps every pixel. **Balanced** makes files smaller with no visible change. **Smallest** compresses hardest; some quality loss is possible. **Custom** uses the quality values below." : {
+
+    },
+    "0%" : {
+
+    },
+    "100%" : {
+
+    },
+    "A compression studio for macOS. Processed entirely on this Mac." : {
+
+    },
+    "About Diet Image" : {
+
+    },
+    "Acknowledgements" : {
+
+    },
+    "Actual size" : {
+
+    },
+    "Add Folder" : {
+
+    },
+    "Add Folder…" : {
+
+    },
+    "Add Images" : {
+
+    },
+    "Add Images to Diet Image" : {
+
+    },
+    "Add Images to Diet Image: adds them to the queue" : {
+
+    },
+    "Add Images…" : {
+
+    },
+    "Add Recent" : {
+
+    },
+    "Add a folder and its subfolders (⇧⌘O)" : {
+
+    },
+    "Add images (⌘O)" : {
+
+    },
+    "Added %lld item%@ to Diet Image." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Added %1$lld item%2$@ to Diet Image."
+          }
+        }
+      }
+    },
+    "Adds images or folders to Diet Image's queue using your current preset and output behavior." : {
+
+    },
+    "After" : {
+
+    },
+    "Always Lossless" : {
+
+    },
+    "Animated images always keep every frame, their timing and looping." : {
+
+    },
+    "Appearance" : {
+
+    },
+    "Appearance-critical data" : {
+
+    },
+    "Apple Mail on macOS 26 has no public extension point for processing attachments. Use Share ▸ Diet Image or drag attachments onto the window instead." : {
+
+    },
+    "AppleScript: tell application \"Diet Image\" to optimize {POSIX file \"/path/image.png\"} · get queue status" : {
+
+    },
+    "Applies to the next batch you start" : {
+
+    },
+    "Ask before adding more than" : {
+
+    },
+    "Authorized Folders" : {
+
+    },
+    "Automatic" : {
+
+    },
+    "Automatic (best for each image)" : {
+
+    },
+    "Back" : {
+
+    },
+    "Background" : {
+
+    },
+    "Background color" : {
+
+    },
+    "Balanced" : {
+
+    },
+    "Batch summary" : {
+
+    },
+    "Before" : {
+
+    },
+    "Build date" : {
+
+    },
+    "Caches" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Change preset or output behavior…" : {
+
+    },
+    "Changes apply to the next batch you start; a running batch keeps the policy it started with." : {
+
+    },
+    "Channel" : {
+
+    },
+    "Check for Updates Now" : {
+
+    },
+    "Check for updates automatically" : {
+
+    },
+    "Choose Folder" : {
+
+    },
+    "Choose Images" : {
+
+    },
+    "Choose…" : {
+
+    },
+    "Choosing a preset in the toolbar sets every format at once; changing a format here switches to Custom." : {
+
+    },
+    "Clean color of fully transparent PNG pixels" : {
+
+    },
+    "Clear" : {
+
+    },
+    "Clear Finished" : {
+
+    },
+    "Clear Menu" : {
+
+    },
+    "Clear Queue" : {
+
+    },
+    "Clear finished items when adding a new batch" : {
+
+    },
+    "Color profiles" : {
+
+    },
+    "Command line" : {
+
+    },
+    "Comparison divider" : {
+
+    },
+    "Comparison mode" : {
+
+    },
+    "Compress Again" : {
+
+    },
+    "Compress lossily again?" : {
+
+    },
+    "Compression by Format" : {
+
+    },
+    "Concurrency" : {
+
+    },
+    "Concurrent folder scans: %lld" : {
+
+    },
+    "Concurrent image jobs" : {
+
+    },
+    "Conservative lossy compression" : {
+
+    },
+    "Continue" : {
+
+    },
+    "Continue Adding" : {
+
+    },
+    "Conversion to AVIF, HEIC and JPG is lossy. Converted files are kept even if larger, because you asked for that format. Automatic compares JPG, WebP and JPEG XL (and PNG for graphics) for each image and keeps the smallest that passes the quality check." : {
+
+    },
+    "Convert format (Save Beside and Export only)" : {
+
+    },
+    "Copy" : {
+
+    },
+    "Copy Anyway" : {
+
+    },
+    "Copy File Path" : {
+
+    },
+    "Copy Optimized Image" : {
+
+    },
+    "Copy Shell Command" : {
+
+    },
+    "Copy a large data URL?" : {
+
+    },
+    "Copy as Data URL" : {
+
+    },
+    "Creation date" : {
+
+    },
+    "Current mode" : {
+
+    },
+    "Custom Quality" : {
+
+    },
+    "Dark" : {
+
+    },
+    "Default preset" : {
+
+    },
+    "Defaults" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Delete preset %@" : {
+
+    },
+    "Descriptive metadata" : {
+
+    },
+    "Detailed engine logs" : {
+
+    },
+    "Diagnostics contain versions, engine checks and settings, never image data. Nothing is sent anywhere." : {
+
+    },
+    "Diet Image" : {
+
+    },
+    "Diet Image Help" : {
+
+    },
+    "Diet Image adjusts automatically. Set a fixed limit in Settings ▸ Advanced." : {
+
+    },
+    "Diet Image includes the following open-source software. Their licenses permit redistribution; the full texts follow." : {
+
+    },
+    "Diet Image isn't ready yet." : {
+
+    },
+    "Diet Image isn't running." : {
+
+    },
+    "Diet Image never installs into /usr/local/bin. To use `dietimage` anywhere, add an alias to your shell profile yourself. The copied command includes one." : {
+
+    },
+    "Diet Image processes images entirely on this Mac. It has no accounts, analytics, advertising or telemetry, and it does not upload images, metadata, file paths or diagnostics." : {
+
+    },
+    "Diet Image runs at most four images at once, fewer when the Mac is warm, low on memory, on Low Power Mode, or in the background." : {
+
+    },
+    "Differences are amplified 8× so small lossy changes are visible. Black means identical." : {
+
+    },
+    "Dock" : {
+
+    },
+    "Done" : {
+
+    },
+    "Down" : {
+
+    },
+    "Download updates automatically" : {
+
+    },
+    "Drop images on the window, the Dock icon, or press ⌘O." : {
+
+    },
+    "Drop images or folders to begin." : {
+
+    },
+    "Drop to add images and folders" : {
+
+    },
+    "Effort" : {
+
+    },
+    "Effort never changes the lossless guarantee, only how hard the engines search for smaller encodings." : {
+
+    },
+    "Elapsed %@" : {
+
+    },
+    "Empty queue. Drop images or folders here, or choose them with the buttons." : {
+
+    },
+    "Engines" : {
+
+    },
+    "Every lossy result is checked against a visual-similarity threshold before it replaces anything. HEIC and AVIF have no lossless optimizer, so at Lossless they're left as they are. TIFF and BMP are always lossless." : {
+
+    },
+    "Everything is processed on this Mac. Nothing is uploaded." : {
+
+    },
+    "Examples" : {
+
+    },
+    "Export Diagnostics…" : {
+
+    },
+    "Export Report…" : {
+
+    },
+    "Export folder" : {
+
+    },
+    "Extended attributes" : {
+
+    },
+    "Extended attributes hold Finder tags, labels and download history (“Where from”)." : {
+
+    },
+    "File Size & Format" : {
+
+    },
+    "File Size & Format…" : {
+
+    },
+    "Filename suffix" : {
+
+    },
+    "Filter by name, format or status" : {
+
+    },
+    "Finder" : {
+
+    },
+    "Finder tags and extended attributes" : {
+
+    },
+    "Fit" : {
+
+    },
+    "Fit each image under a file size" : {
+
+    },
+    "Folder scanning" : {
+
+    },
+    "Folders are searched for images, including subfolders." : {
+
+    },
+    "Follow symbolic links (loops are always prevented)" : {
+
+    },
+    "For sharing anywhere, use JPG or WebP. JPEG XL opens on Apple devices and in Safari, but support elsewhere is still limited. PNG suits screenshots and graphics with transparency." : {
+
+    },
+    "Format" : {
+
+    },
+    "Full Disk Access is not needed for Diet Image." : {
+
+    },
+    "Get Diet Image Queue Status" : {
+
+    },
+    "Get beta updates" : {
+
+    },
+    "Hard links" : {
+
+    },
+    "Hide Inspector" : {
+
+    },
+    "How updates are protected" : {
+
+    },
+    "If a volume can't store something (for example ownership on some network shares), the item is marked with a warning. Diet Image never claims to have kept something it couldn't." : {
+
+    },
+    "If the folder is protected (Desktop, Documents, Downloads or a removable volume):" : {
+
+    },
+    "If the output name exists" : {
+
+    },
+    "Image" : {
+
+    },
+    "Image queue" : {
+
+    },
+    "Images" : {
+
+    },
+    "Images always stay visually upright. Pixels are only rotated when it can be done without re-encoding." : {
+
+    },
+    "Images or Folders" : {
+
+    },
+    "In use" : {
+
+    },
+    "Include hidden files" : {
+
+    },
+    "Inspector" : {
+
+    },
+    "Installed" : {
+
+    },
+    "Invisible pixels keep their exact alpha; only hidden RGB values change. Rendering is unaffected." : {
+
+    },
+    "JPEG chroma subsampling" : {
+
+    },
+    "JPEG encoding" : {
+
+    },
+    "Keep All" : {
+
+    },
+    "Keep GIF interlacing" : {
+
+    },
+    "Keep finished items when adding more" : {
+
+    },
+    "Keep for" : {
+
+    },
+    "Keep original format" : {
+
+    },
+    "Keep originals in" : {
+
+    },
+    "Kept %@" : {
+
+    },
+    "Known-optimal cache" : {
+
+    },
+    "Last checked" : {
+
+    },
+    "Light" : {
+
+    },
+    "Location" : {
+
+    },
+    "Logs and diagnostics" : {
+
+    },
+    "Look inside packages and bundles" : {
+
+    },
+    "Looking for images…" : {
+
+    },
+    "Lossless" : {
+
+    },
+    "Low Power Mode" : {
+
+    },
+    "Maximum file size" : {
+
+    },
+    "Maximum folder depth: %lld" : {
+
+    },
+    "Maximum size" : {
+
+    },
+    "Memory budget" : {
+
+    },
+    "Metadata" : {
+
+    },
+    "Metadata: %@" : {
+
+    },
+    "Minimum visual similarity (Custom)" : {
+
+    },
+    "Mode" : {
+
+    },
+    "Modification date" : {
+
+    },
+    "Move" : {
+
+    },
+    "Name" : {
+
+    },
+    "No Recent Items" : {
+
+    },
+    "No Selection" : {
+
+    },
+    "No descriptive metadata was present." : {
+
+    },
+    "No engines ran." : {
+
+    },
+    "No saved originals" : {
+
+    },
+    "No savings; already optimal" : {
+
+    },
+    "None. Folders are only remembered if you turn this on in General, or choose one here." : {
+
+    },
+    "Not Now" : {
+
+    },
+    "Not installed" : {
+
+    },
+    "Not yet optimized" : {
+
+    },
+    "Nothing" : {
+
+    },
+    "Off" : {
+
+    },
+    "Off by default: removing a gain map changes how HDR photos look on HDR displays." : {
+
+    },
+    "On" : {
+
+    },
+    "Open Extensions Settings" : {
+
+    },
+    "Open Files & Folders Settings" : {
+
+    },
+    "Open Keyboard Shortcuts Settings" : {
+
+    },
+    "Open Recovery Browser…" : {
+
+    },
+    "Open Shortcuts" : {
+
+    },
+    "Open System Settings ▸ Privacy & Security ▸ Files & Folders, find Diet Image, and allow the matching location. You can turn it off there at any time to revoke access." : {
+
+    },
+    "Optimize Again" : {
+
+    },
+    "Optimize Images" : {
+
+    },
+    "Optimize Images: returns optimized copies" : {
+
+    },
+    "Optimize Successful Items Again" : {
+
+    },
+    "Optimized" : {
+
+    },
+    "Optimized %lld image%@, saving %@ (%@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Optimized %1$lld image%2$@, saving %3$@ (%4$@)."
+          }
+        }
+      }
+    },
+    "Optimizes images with Diet Image entirely on this Mac and returns the optimized copies. The originals are not changed." : {
+
+    },
+    "Orientation" : {
+
+    },
+    "Orientation and color profiles are always kept so images look the same." : {
+
+    },
+    "Original" : {
+
+    },
+    "Original %@, optimized %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Original %1$@, optimized %2$@"
+          }
+        }
+      }
+    },
+    "Original saved in the recovery store" : {
+
+    },
+    "Originals" : {
+
+    },
+    "Originals from unfinished or failed batches are never removed automatically." : {
+
+    },
+    "Originals keep their format, so the new file is saved beside each original." : {
+
+    },
+    "Originals replaced with Replace Original appear here." : {
+
+    },
+    "Originals: %@" : {
+
+    },
+    "Output" : {
+
+    },
+    "Output format" : {
+
+    },
+    "PNG ancillary chunks" : {
+
+    },
+    "PNG and files" : {
+
+    },
+    "PNG dithering" : {
+
+    },
+    "Page %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Page %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Parallel jobs" : {
+
+    },
+    "Pause" : {
+
+    },
+    "Pause after the current images (⌘R)" : {
+
+    },
+    "Permissions and ownership" : {
+
+    },
+    "Pixel-identical output" : {
+
+    },
+    "Pixels changed within your quality threshold." : {
+
+    },
+    "Preferences" : {
+
+    },
+    "Preserve animation" : {
+
+    },
+    "Preserve when replacing" : {
+
+    },
+    "Preset" : {
+
+    },
+    "Preset: %@" : {
+
+    },
+    "Presets, output behavior and metadata choices return to their defaults. Your queue and recovery store are not affected." : {
+
+    },
+    "Privacy" : {
+
+    },
+    "Processed entirely on this Mac." : {
+
+    },
+    "Processors" : {
+
+    },
+    "Quality Settings…" : {
+
+    },
+    "Queue" : {
+
+    },
+    "Queue Status" : {
+
+    },
+    "Queue state: %@" : {
+
+    },
+    "Quick Look" : {
+
+    },
+    "Reauthorize…" : {
+
+    },
+    "Recovery" : {
+
+    },
+    "Recovery Store" : {
+
+    },
+    "Recovery Store…" : {
+
+    },
+    "Redact file paths in logs, reports and diagnostics" : {
+
+    },
+    "Reduce Motion and Reduce Transparency in System Settings ▸ Accessibility are always respected." : {
+
+    },
+    "Remember folders I add (for quick access in the sidebar)" : {
+
+    },
+    "Remembered folders" : {
+
+    },
+    "Remembered folders can be removed any time in Settings ▸ Files & Recovery." : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove %@" : {
+
+    },
+    "Remove All Recovery Copies…" : {
+
+    },
+    "Remove Finished Selected" : {
+
+    },
+    "Remove HDR gain maps and extra images appended to JPEGs" : {
+
+    },
+    "Remove SVG XML declaration" : {
+
+    },
+    "Remove all saved originals?" : {
+
+    },
+    "Remove finished images from the list (⌥⌘K). Files are not deleted." : {
+
+    },
+    "Remove from Queue" : {
+
+    },
+    "Removed %@" : {
+
+    },
+    "Reset Caches" : {
+
+    },
+    "Resource Mode" : {
+
+    },
+    "Resource mode: %@" : {
+
+    },
+    "Resources" : {
+
+    },
+    "Restore All Settings…" : {
+
+    },
+    "Restore Defaults" : {
+
+    },
+    "Restore Recommended Defaults" : {
+
+    },
+    "Restore all settings to their defaults?" : {
+
+    },
+    "Restores the original bytes from the recovery store." : {
+
+    },
+    "Result" : {
+
+    },
+    "Retry" : {
+
+    },
+    "Retry All Failed" : {
+
+    },
+    "Returns how many items are queued, finished and how many bytes were saved." : {
+
+    },
+    "Reveal Tool in Finder" : {
+
+    },
+    "Reveal in Finder" : {
+
+    },
+    "Revert Selected" : {
+
+    },
+    "Revert to Original" : {
+
+    },
+    "Revert to Original…" : {
+
+    },
+    "Revoke Access" : {
+
+    },
+    "SVG coordinate precision: %lld decimals" : {
+
+    },
+    "Safeguards" : {
+
+    },
+    "Save" : {
+
+    },
+    "Save Beside names copies like photo%@.jpg." : {
+
+    },
+    "Save Current Levels as Preset…" : {
+
+    },
+    "Save Preset" : {
+
+    },
+    "Saved" : {
+
+    },
+    "Saved %@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saved %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "Saved %@ of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saved %1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "Saved %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saved %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Saved Presets" : {
+
+    },
+    "Saves the per-format levels and Custom quality values as a named preset." : {
+
+    },
+    "Scanning %@%@ · %@ images in %@ folders" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scanning %1$@%2$@ · %3$@ images in %4$@ folders"
+          }
+        }
+      }
+    },
+    "Scanning folders: %lld images found so far" : {
+
+    },
+    "Search settings" : {
+
+    },
+    "Select an image to see its details, comparison and engine report." : {
+
+    },
+    "Sharing" : {
+
+    },
+    "Shortcuts and AppleScript" : {
+
+    },
+    "Show %@ in Finder" : {
+
+    },
+    "Show Inspector" : {
+
+    },
+    "Show Original Copy" : {
+
+    },
+    "Show Welcome Guide" : {
+
+    },
+    "Show count and bounce when a batch finishes in the background" : {
+
+    },
+    "Show in Finder (⌃⌘R)" : {
+
+    },
+    "Show in Inspector" : {
+
+    },
+    "Show or hide the inspector (⌥⌘I)" : {
+
+    },
+    "Show remaining count on the Dock icon" : {
+
+    },
+    "Size" : {
+
+    },
+    "Smallest" : {
+
+    },
+    "Standard" : {
+
+    },
+    "Start" : {
+
+    },
+    "Start Optimizing" : {
+
+    },
+    "Start Using Diet Image" : {
+
+    },
+    "Start optimizing automatically after adding images" : {
+
+    },
+    "Start optimizing waiting images (⌘R)" : {
+
+    },
+    "Status" : {
+
+    },
+    "Stop" : {
+
+    },
+    "Stop All" : {
+
+    },
+    "Stop Scanning" : {
+
+    },
+    "Stop Selected" : {
+
+    },
+    "Stop all running and waiting images (⌘.)" : {
+
+    },
+    "Strong lossy compression" : {
+
+    },
+    "Supports %@" : {
+
+    },
+    "System" : {
+
+    },
+    "The dependency manifest is missing from this build." : {
+
+    },
+    "The image is %@; as Base64 it grows by about a third. Large data URLs slow down pages and stylesheets." : {
+
+    },
+    "The original isn't available for comparison (it may have expired from the recovery store)." : {
+
+    },
+    "Thermal and memory limits always apply: Diet Image drops to one job when the Mac is hot or memory is critical, and pauses if thermal state becomes critical." : {
+
+    },
+    "Thermal state" : {
+
+    },
+    "This folder contains a lot of images" : {
+
+    },
+    "To Bottom" : {
+
+    },
+    "To Top" : {
+
+    },
+    "Unit" : {
+
+    },
+    "Up" : {
+
+    },
+    "Updates come from macloving.app through Sparkle 2. Every update must carry a valid EdDSA signature matching the public key built into Diet Image, and installation is rollback-safe. Update checks send only the app's version; your images never leave this Mac." : {
+
+    },
+    "Use fewer parallel jobs in Low Power Mode" : {
+
+    },
+    "Validate Engines Again" : {
+
+    },
+    "Validating…" : {
+
+    },
+    "Version" : {
+
+    },
+    "Version %@" : {
+
+    },
+    "Warn before compressing an image lossily more than once" : {
+
+    },
+    "Which format is smallest?" : {
+
+    },
+    "While optimizing" : {
+
+    },
+    "Wide-gamut and custom profiles are never removed. A standard sRGB profile is only replaced after the rendered colors are verified." : {
+
+    },
+    "You won't be able to revert images optimized with Replace Original. Originals of the current batch are kept." : {
+
+    },
+    "Zoom in" : {
+
+    },
+    "Zoom out" : {
+
+    },
+    "Zoom to fit" : {
+
+    },
+    "dietimage open photo.jpg   # adds to this app's queue" : {
+
+    },
+    "dietimage optimize --output-mode export --output ./dist --json images/" : {
+
+    },
+    "dietimage optimize --preset lossless --recursive ./assets" : {
+
+    },
+    "© 2026 Macloving" : {
+
+    },
+    "–" : {
+
+    },
+    "“%@” already has %@ candidate images and scanning isn't finished. Large batches take a while; you can pause at any time." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” already has %2$@ candidate images and scanning isn't finished. Large batches take a while; you can pause at any time."
+          }
+        }
+      }
+    },
+    "−%@" : {
+
+    }
+  },
+  "version" : "1.0"
+}

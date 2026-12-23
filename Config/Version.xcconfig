@@ -1,0 +1,10 @@
+// Diet Image versioning for local builds. Only Scripts/release_local.sh
+// should change these values. Macloving releases take MARKETING_VERSION from
+// the version tag and CURRENT_PROJECT_VERSION from Macloving.
+// Rules (see Docs/ReleaseProcess.md):
+//   MARKETING_VERSION        semantic version MAJOR.MINOR.PATCH
+//   CURRENT_PROJECT_VERSION  monotonically increasing integer build number
+MARKETING_VERSION = 2.2.0
+CURRENT_PROJECT_VERSION = 4
+DIETIMAGE_UPDATE_CHANNEL = stable
+DIETIMAGE_BUILD_DATE = 2026-10-31

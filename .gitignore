@@ -1,0 +1,16 @@
+# Build output (Scripts/build_and_run.sh, test.sh, release_local.sh)
+Build/
+DerivedData/
+
+# Pinned source archives; Scripts/bootstrap.sh re-downloads and verifies them
+# against Vendor/SOURCES.sha256. The extracted sources are committed.
+Vendor/_downloads/
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# macOS
+.DS_Store
+graphify-out/

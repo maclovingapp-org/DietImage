@@ -1,0 +1,25 @@
+#include "Version.xcconfig"
+
+MACOSX_DEPLOYMENT_TARGET = 26.0
+ARCHS = arm64
+ONLY_ACTIVE_ARCH = NO
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+SWIFT_APPROACHABLE_CONCURRENCY = NO
+// Automatic signing with your team: local builds sign with Apple
+// Development and the provisioning profiles Xcode manages (the Keychain Sharing
+// group needs one). Releases are built, signed with Developer ID and notarized
+// by the Macloving pipeline (the Macloving release script) when a version
+// tag is pushed; see Docs/ReleaseProcess.md.
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = Apple Development
+DEVELOPMENT_TEAM =
+CLANG_ENABLE_OBJC_ARC = YES
+GCC_TREAT_WARNINGS_AS_ERRORS = NO
+DEAD_CODE_STRIPPING = YES
+ENABLE_USER_SCRIPT_SANDBOXING = NO
+DIETIMAGE_BUNDLE_PREFIX = com.macloving.dietimage
+// Hardened runtime for every target. Library validation accepts the embedded
+// frameworks because everything is signed with the same Team ID.
+ENABLE_HARDENED_RUNTIME = YES
+ENABLE_DEBUG_DYLIB = NO

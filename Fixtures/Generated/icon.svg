@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Generator: Fixture Editor 1.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+     width="200" height="200" viewBox="0 0 200.000 200.000" inkscape:version="1.0">
+  <sodipodi:namedview id="base" pagecolor="#ffffff"/>
+  <metadata>
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description>Fixture</rdf:Description></rdf:RDF>
+  </metadata>
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0.000" stop-color="#FF0000"/>
+      <stop offset="1.000" stop-color="rgb(0, 0, 255)"/>
+    </linearGradient>
+    <mask id="m1">
+      <rect x="0" y="0" width="200" height="200" fill="#ffffff"/>
+      <circle cx="100.000" cy="100.000" r="40.000" fill="#000000"/>
+    </mask>
+  </defs>
+  <g>
+    <!-- background -->
+    <rect x="10.000" y="10.000" width="180.000" height="180.000" rx="20.00" fill="url(#g1)" mask="url(#m1)"/>
+  </g>
+  <g></g>
+  <path d="M 20.000 180.000 L 60.500 120.250 L 100.000 170.000 Z" fill="#00ff00" stroke="#000000" stroke-width="2.000"/>
+  <text x="100" y="30" font-family="Helvetica" font-size="18" text-anchor="middle" fill="#333333">Fixture</text>
+</svg>

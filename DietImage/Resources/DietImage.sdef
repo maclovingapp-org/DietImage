@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dictionary SYSTEM "file://localhost/System/Library/DTDs/sdef.dtd">
+<dictionary title="Diet Image Terminology" xmlns:xi="http://www.w3.org/2003/XInclude">
+	<xi:include href="file:///System/Library/ScriptingDefinitions/CocoaStandard.sdef" xpointer="xpointer(/dictionary/suite)"/>
+	<suite name="Diet Image Suite" code="IMmf" description="Optimize images locally and inspect Diet Image's queue.">
+		<command name="optimize" code="IMmfOptm" description="Adds images or folders to the queue. They are optimized with the current preset and output behavior.">
+			<cocoa class="OptimizeScriptCommand"/>
+			<direct-parameter description="The images or folders to optimize.">
+				<type type="file" list="yes"/>
+			</direct-parameter>
+			<result type="integer" description="The number of files or folders submitted."/>
+		</command>
+		<command name="start optimizing" code="IMmfStrt" description="Starts or resumes processing waiting items.">
+			<cocoa class="StartScriptCommand"/>
+		</command>
+		<command name="stop optimizing" code="IMmfStop" description="Stops all running and waiting items. Files already written stay optimized.">
+			<cocoa class="StopScriptCommand"/>
+		</command>
+		<class-extension extends="application" description="Diet Image's queue status.">
+			<property name="queue status" code="IMqs" type="text" access="r" description="A one-line summary of the queue.">
+				<cocoa key="queueStatus"/>
+			</property>
+			<property name="total count" code="IMtc" type="integer" access="r" description="Number of items in the queue.">
+				<cocoa key="totalCount"/>
+			</property>
+			<property name="finished count" code="IMfc" type="integer" access="r" description="Number of items that finished (any outcome).">
+				<cocoa key="finishedCount"/>
+			</property>
+			<property name="saved bytes" code="IMsb" type="integer" access="r" description="Bytes saved by finished items, measured on disk.">
+				<cocoa key="savedBytes"/>
+			</property>
+			<property name="optimizing" code="IMop" type="boolean" access="r" description="Whether the queue is currently processing.">
+				<cocoa key="isOptimizing"/>
+			</property>
+		</class-extension>
+	</suite>
+</dictionary>

@@ -1,0 +1,625 @@
+name: DietImage
+options:
+  bundleIdPrefix: com.macloving.dietimage
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  xcodeVersion: "27.0"
+  defaultConfig: Debug
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+settings:
+  base:
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+  configs:
+    Debug:
+      SWIFT_OPTIMIZATION_LEVEL: -Onone
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+    Release:
+      SWIFT_OPTIMIZATION_LEVEL: -O
+      SWIFT_COMPILATION_MODE: wholemodule
+      # No debugger-attach entitlement (get-task-allow) in release builds.
+      CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.0
+  # Macloving updates (Sparkle feed from macloving.app), "Report a Problem…", the About window.
+  MaclovingKit:
+    url: https://github.com/maclovingapp-org/macloving-kit
+    # Exact, so a newer kit never changes the onboarding or About window unreviewed.
+    exactVersion: 0.8.1
+
+targetTemplates:
+  Engine:
+    platform: macOS
+    settings:
+      base:
+        GCC_OPTIMIZATION_LEVEL: 2
+        GCC_C_LANGUAGE_STANDARD: gnu11
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        SKIP_INSTALL: YES
+        CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        DEAD_CODE_STRIPPING: YES
+        STRIP_INSTALLED_PRODUCT: YES
+        GCC_WARN_INHIBIT_ALL_WARNINGS: NO
+        OTHER_CODE_SIGN_FLAGS: "--options=runtime --identifier=com.macloving.dietimage.engine.$(PRODUCT_NAME)"
+
+targets:
+  # ---------------------------------------------------------------- engines
+  mozjpeg:
+    type: library.static
+    platform: macOS
+    sources:
+      - path: Vendor/mozjpeg
+        includes:
+          - "jcapimin.c"
+          - "jcapistd.c"
+          - "jccoefct.c"
+          - "jccolor.c"
+          - "jcdctmgr.c"
+          - "jchuff.c"
+          - "jcext.c"
+          - "jcicc.c"
+          - "jcinit.c"
+          - "jcmainct.c"
+          - "jcmarker.c"
+          - "jcmaster.c"
+          - "jcomapi.c"
+          - "jcparam.c"
+          - "jcphuff.c"
+          - "jcprepct.c"
+          - "jcsample.c"
+          - "jctrans.c"
+          - "jdapimin.c"
+          - "jdapistd.c"
+          - "jdatadst.c"
+          - "jdatasrc.c"
+          - "jdcoefct.c"
+          - "jdcolor.c"
+          - "jddctmgr.c"
+          - "jdhuff.c"
+          - "jdicc.c"
+          - "jdinput.c"
+          - "jdmainct.c"
+          - "jdmarker.c"
+          - "jdmaster.c"
+          - "jdmerge.c"
+          - "jdphuff.c"
+          - "jdpostct.c"
+          - "jdsample.c"
+          - "jdtrans.c"
+          - "jerror.c"
+          - "jfdctflt.c"
+          - "jfdctfst.c"
+          - "jfdctint.c"
+          - "jidctflt.c"
+          - "jidctfst.c"
+          - "jidctint.c"
+          - "jidctred.c"
+          - "jquant1.c"
+          - "jquant2.c"
+          - "jutils.c"
+          - "jmemmgr.c"
+          - "jmemnobs.c"
+          - "jaricom.c"
+          - "jcarith.c"
+          - "jdarith.c"
+          - "simd/arm/jcgray-neon.c"
+          - "simd/arm/jcphuff-neon.c"
+          - "simd/arm/jcsample-neon.c"
+          - "simd/arm/jdmerge-neon.c"
+          - "simd/arm/jdsample-neon.c"
+          - "simd/arm/jfdctfst-neon.c"
+          - "simd/arm/jidctred-neon.c"
+          - "simd/arm/jquanti-neon.c"
+          - "simd/arm/jccolor-neon.c"
+          - "simd/arm/jidctint-neon.c"
+          - "simd/arm/jidctfst-neon.c"
+          - "simd/arm/aarch64/jchuff-neon.c"
+          - "simd/arm/jdcolor-neon.c"
+          - "simd/arm/jfdctint-neon.c"
+          - "simd/arm/aarch64/jsimd.c"
+    settings:
+      base:
+        GCC_OPTIMIZATION_LEVEL: 2
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/Engines/mozjpeg-config", "$(SRCROOT)/Vendor/mozjpeg"]
+        USE_HEADERMAP: NO
+        GCC_PREPROCESSOR_DEFINITIONS: ["NEON_INTRINSICS=1"]
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
+        SKIP_INSTALL: YES
+
+  mozjpeg-jpegtran:
+    templates: [Engine]
+    type: tool
+    sources:
+      - path: Vendor/mozjpeg
+        includes: ["jpegtran.c", "cdjpeg.c", "rdswitch.c", "transupp.c"]
+    dependencies:
+      - target: mozjpeg
+    settings:
+      base:
+        PRODUCT_NAME: mozjpeg-jpegtran
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/Engines/mozjpeg-config", "$(SRCROOT)/Vendor/mozjpeg"]
+        USE_HEADERMAP: NO
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
+
+  mozjpeg-cjpeg:
+    templates: [Engine]
+    type: tool
+    sources:
+      - path: Vendor/mozjpeg
+        includes: ["cjpeg.c", "cdjpeg.c", "rdgif.c", "rdppm.c", "rdjpeg.c", "rdswitch.c", "rdbmp.c", "rdtarga.c"]
+    dependencies:
+      - target: mozjpeg
+    settings:
+      base:
+        PRODUCT_NAME: mozjpeg-cjpeg
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/Engines/mozjpeg-config", "$(SRCROOT)/Vendor/mozjpeg"]
+        USE_HEADERMAP: NO
+        GCC_PREPROCESSOR_DEFINITIONS: ["BMP_SUPPORTED", "GIF_SUPPORTED", "PPM_SUPPORTED", "TARGA_SUPPORTED"]
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
+
+  dietimage-jpegcheck:
+    templates: [Engine]
+    type: tool
+    sources:
+      - path: Engines/dietimage-jpegcheck
+    dependencies:
+      - target: mozjpeg
+    settings:
+      base:
+        PRODUCT_NAME: dietimage-jpegcheck
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/Engines/mozjpeg-config", "$(SRCROOT)/Vendor/mozjpeg"]
+        USE_HEADERMAP: NO
+
+  libwebp:
+    type: library.static
+    platform: macOS
+    sources:
+      - path: Vendor/libwebp/src/dec
+        excludes: ["**/*.am", "**/*.rc", "**/*.in"]
+      - path: Vendor/libwebp/src/enc
+        excludes: ["**/*.am", "**/*.rc", "**/*.in"]
+      - path: Vendor/libwebp/src/dsp
+        excludes: ["**/*.am", "**/*.rc", "**/*.in"]
+      - path: Vendor/libwebp/src/utils
+        excludes: ["**/*.am", "**/*.rc", "**/*.in"]
+      - path: Vendor/libwebp/src/demux
+        excludes: ["**/*.am", "**/*.rc", "**/*.in"]
+      - path: Vendor/libwebp/src/mux
+        excludes: ["**/*.am", "**/*.rc", "**/*.in"]
+      - path: Vendor/libwebp/sharpyuv
+        excludes: ["**/*.am", "**/*.rc", "**/*.in"]
+    settings:
+      base:
+        GCC_OPTIMIZATION_LEVEL: 2
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/Vendor/libwebp", "$(SRCROOT)/Vendor/libwebp/src"]
+        USE_HEADERMAP: NO
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
+        SKIP_INSTALL: YES
+
+  dietimage-webp:
+    templates: [Engine]
+    type: tool
+    sources:
+      - path: Engines/dietimage-webp
+        excludes: ["**/*.md", "**/*.sh", "tests/**"]
+    dependencies:
+      - target: libwebp
+    settings:
+      base:
+        PRODUCT_NAME: dietimage-webp
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/Vendor/libwebp/src"]
+        USE_HEADERMAP: NO
+
+  # libjxl 0.12.0 with highway, brotli and skcms (sources: Engines/dietimage-jxl/library_sources.txt)
+  libjxl:
+    type: library.static
+    platform: macOS
+    sources:
+      - path: Vendor/libjxl/lib/jxl
+        includes: ["ac_strategy.cc", "alpha.cc", "ans_common.cc", "blending.cc", "box_content_decoder.cc", "chroma_from_luma.cc", "coeff_order.cc", "color_encoding_internal.cc", "compressed_dc.cc", "convolve_slow.cc", "convolve_symmetric5.cc", "dct_scales.cc", "dec_ans.cc", "dec_bit_reader.cc", "dec_cache.cc", "dec_context_map.cc", "dec_external_image.cc", "dec_frame.cc", "dec_group.cc", "dec_group_border.cc", "dec_huffman.cc", "dec_modular.cc", "dec_noise.cc", "dec_patch_dictionary.cc", "dec_xyb.cc", "decode.cc", "decode_to_jpeg.cc", "enc_ac_strategy.cc", "enc_adaptive_quantization.cc", "enc_ans.cc", "enc_ans_simd.cc", "enc_aux_out.cc", "enc_bit_writer.cc", "enc_butteraugli_comparator.cc", "enc_cache.cc", "enc_chroma_from_luma.cc", "enc_cluster.cc", "enc_coeff_order.cc", "enc_comparator.cc", "enc_context_map.cc", "enc_convolve_separable5.cc", "enc_debug_image.cc", "enc_detect_dots.cc", "enc_dot_dictionary.cc", "enc_entropy_coder.cc", "enc_external_image.cc", "enc_fast_lossless.cc", "enc_fields.cc", "enc_frame.cc", "enc_gaborish.cc", "enc_group.cc", "enc_heuristics.cc", "enc_huffman.cc", "enc_huffman_tree.cc", "enc_icc_codec.cc", "enc_image_bundle.cc", "enc_linalg.cc", "enc_lz77.cc", "enc_modular.cc", "enc_modular_simd.cc", "enc_noise.cc", "enc_patch_dictionary.cc", "enc_photon_noise.cc", "enc_progressive_split.cc", "enc_quant_weights.cc", "enc_splines.cc", "enc_toc.cc", "enc_transforms.cc", "enc_xyb.cc", "encode.cc", "entropy_coder.cc", "epf.cc", "fields.cc", "frame_header.cc", "headers.cc", "huffman_table.cc", "icc_codec.cc", "icc_codec_common.cc", "image.cc", "image_bundle.cc", "image_metadata.cc", "image_ops.cc", "loop_filter.cc", "luminance.cc", "memory_manager_internal.cc", "opsin_params.cc", "passes_state.cc", "quant_weights.cc", "quantizer.cc", "simd_util.cc", "splines.cc", "toc.cc"]
+      - path: Vendor/libjxl/lib/jxl/butteraugli
+        includes: ["butteraugli.cc"]
+      - path: Vendor/libjxl/lib/jxl/cms
+        includes: ["jxl_cms.cc"]
+      - path: Vendor/libjxl/lib/jxl/jpeg
+        includes: ["dec_jpeg_data.cc", "dec_jpeg_data_writer.cc", "enc_jpeg_data.cc", "enc_jpeg_data_reader.cc", "enc_jpeg_huffman_decode.cc", "jpeg_data.cc"]
+      - path: Vendor/libjxl/lib/jxl/modular/encoding
+        includes: ["dec_ma.cc", "enc_debug_tree.cc", "enc_encoding.cc", "enc_ma.cc", "encoding.cc"]
+      - path: Vendor/libjxl/lib/jxl/modular
+        includes: ["modular_image.cc"]
+      - path: Vendor/libjxl/lib/jxl/modular/transform
+        includes: ["enc_palette.cc", "enc_rct.cc", "enc_squeeze.cc", "enc_transform.cc", "palette.cc", "rct.cc", "squeeze.cc", "squeeze_params.cc", "transform.cc"]
+      - path: Vendor/libjxl/lib/jxl/render_pipeline
+        includes: ["low_memory_render_pipeline.cc", "render_pipeline.cc", "render_pipeline_stage.cc", "simple_render_pipeline.cc", "stage_blending.cc", "stage_chroma_upsampling.cc", "stage_cms.cc", "stage_epf.cc", "stage_from_linear.cc", "stage_gaborish.cc", "stage_noise.cc", "stage_patches.cc", "stage_splines.cc", "stage_spot.cc", "stage_to_linear.cc", "stage_tone_mapping.cc", "stage_upsampling.cc", "stage_write.cc", "stage_xyb.cc", "stage_ycbcr.cc"]
+      - path: Vendor/libjxl/lib/threads
+        includes: ["resizable_parallel_runner.cc", "thread_parallel_runner.cc", "thread_parallel_runner_internal.cc"]
+      - path: Vendor/highway/hwy
+        includes: ["abort.cc", "aligned_allocator.cc", "nanobenchmark.cc", "per_target.cc", "print.cc", "stats.cc", "targets.cc", "timer.cc"]
+      - path: Vendor/brotli/c/common
+        includes: ["constants.c", "context.c", "dictionary.c", "platform.c", "shared_dictionary.c", "transform.c"]
+      - path: Vendor/brotli/c/dec
+        includes: ["bit_reader.c", "decode.c", "huffman.c", "prefix.c", "state.c", "static_init.c"]
+      - path: Vendor/brotli/c/enc
+        includes: ["backward_references.c", "backward_references_hq.c", "bit_cost.c", "block_splitter.c", "brotli_bit_stream.c", "cluster.c", "command.c", "compound_dictionary.c", "compress_fragment.c", "compress_fragment_two_pass.c", "dictionary_hash.c", "encode.c", "encoder_dict.c", "entropy_encode.c", "fast_log.c", "histogram.c", "literal_cost.c", "memory.c", "metablock.c", "static_dict.c", "static_dict_lut.c", "static_init.c", "utf8_util.c"]
+      - path: Vendor/skcms
+        includes: ["skcms.cc"]
+      - path: Vendor/skcms/src
+        includes: ["skcms_TransformBaseline.cc", "skcms_TransformHsw.cc", "skcms_TransformSkx.cc"]
+    settings:
+      base:
+        GCC_OPTIMIZATION_LEVEL: 2
+        GCC_C_LANGUAGE_STANDARD: c11
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        GCC_ENABLE_CPP_EXCEPTIONS: NO
+        GCC_PREPROCESSOR_DEFINITIONS: ["JXL_STATIC_DEFINE", "JXL_CMS_STATIC_DEFINE", "JXL_THREADS_STATIC_DEFINE", "HWY_STATIC_DEFINE", "JPEGXL_ENABLE_SKCMS=1", "JPEGXL_ENABLE_TRANSCODE_JPEG=1", "JPEGXL_ENABLE_BOXES=1", "NDEBUG"]
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/Engines/dietimage-jxl/generated", "$(SRCROOT)/Vendor/libjxl", "$(SRCROOT)/Vendor/libjxl/lib/include", "$(SRCROOT)/Vendor/libjxl/lib", "$(SRCROOT)/Vendor/highway", "$(SRCROOT)/Vendor/brotli/c/include", "$(SRCROOT)/Vendor/skcms"]
+        USE_HEADERMAP: NO
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
+        SKIP_INSTALL: YES
+
+  dietimage-jxl:
+    templates: [Engine]
+    type: tool
+    sources:
+      - path: Engines/dietimage-jxl
+        includes: ["main.cpp"]
+      - path: Vendor/lodepng
+        includes: ["lodepng.cpp"]
+    dependencies:
+      - target: libjxl
+    settings:
+      base:
+        PRODUCT_NAME: dietimage-jxl
+        GCC_PREPROCESSOR_DEFINITIONS: ["JXL_STATIC_DEFINE", "JXL_CMS_STATIC_DEFINE", "JXL_THREADS_STATIC_DEFINE", "HWY_STATIC_DEFINE", "JPEGXL_ENABLE_SKCMS=1", "JPEGXL_ENABLE_TRANSCODE_JPEG=1", "JPEGXL_ENABLE_BOXES=1", "NDEBUG"]
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/Engines/dietimage-jxl/generated", "$(SRCROOT)/Vendor/libjxl", "$(SRCROOT)/Vendor/libjxl/lib/include", "$(SRCROOT)/Vendor/libjxl/lib", "$(SRCROOT)/Vendor/highway", "$(SRCROOT)/Vendor/brotli/c/include", "$(SRCROOT)/Vendor/skcms", "$(SRCROOT)/Vendor/lodepng"]
+        USE_HEADERMAP: NO
+
+  dietimage-png:
+    templates: [Engine]
+    type: tool
+    sources:
+      - path: Engines/dietimage-png
+        excludes: ["**/*.md", "**/*.sh", "tests/**", "**/*.swift", "**/*.py"]
+      - path: Vendor/lodepng
+        includes: ["lodepng.cpp"]
+      - path: Vendor/zopfli/src/zopfli
+        includes: ["blocksplitter.c", "cache.c", "deflate.c", "gzip_container.c", "hash.c", "katajainen.c", "lz77.c",
+                   "squeeze.c", "tree.c", "util.c", "zlib_container.c", "zopfli_lib.c"]
+    settings:
+      base:
+        PRODUCT_NAME: dietimage-png
+        HEADER_SEARCH_PATHS: ["$(SRCROOT)/Vendor/lodepng", "$(SRCROOT)/Vendor/zopfli/src/zopfli"]
+        USE_HEADERMAP: NO
+        OTHER_LDFLAGS: ["-lz"]
+
+  dietimage-gif:
+    templates: [Engine]
+    type: tool
+    sources:
+      - path: Engines/dietimage-gif
+        excludes: ["**/*.md", "**/*.sh", "tests/**", "**/*.swift", "**/*.py"]
+    settings:
+      base:
+        PRODUCT_NAME: dietimage-gif
+        USE_HEADERMAP: NO
+
+  # ---------------------------------------------------------------- shared code
+  DietImageKit:
+    type: framework
+    platform: macOS
+    sources:
+      - path: DietImage/Models
+      - path: DietImage/Services/FileAccess
+      - path: DietImage/Services/Optimization
+      - path: DietImage/Services/Metadata
+      - path: DietImage/Services/Recovery
+      - path: DietImage/Support
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.dietimage.kit
+        PRODUCT_NAME: DietImageKit
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Macloving, a Space Cherries LLC product. All rights reserved."
+        DEFINES_MODULE: YES
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        LD_RUNPATH_SEARCH_PATHS: ["@executable_path/../Frameworks", "@loader_path/Frameworks"]
+        SWIFT_EMIT_LOC_STRINGS: YES
+
+  # ---------------------------------------------------------------- app
+  DietImage:
+    type: application
+    platform: macOS
+    sources:
+      - path: DietImage/App
+      - path: DietImage/Stores
+      - path: DietImage/Views
+      - path: DietImage/Integrations
+      - path: DietImage/Services/Updates
+      - path: DietImage/Resources
+        excludes: ["AppIcon.icon", "AppIcon.icon/**"]
+      - path: DietImage/Resources/AppIcon.icon
+        type: file
+        buildPhase: resources
+      - path: Docs/Licenses
+        buildPhase: resources
+        type: folder
+    dependencies:
+      - target: DietImageKit
+        embed: true
+      - package: Sparkle
+      - package: MaclovingKit
+      - package: MaclovingKit
+        product: MaclovingOnboarding
+      - target: DietImageFinderExtension
+        embed: true
+      - target: DietImageShareExtension
+        embed: true
+      - target: mozjpeg-jpegtran
+        embed: true
+        codeSign: false
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+      - target: mozjpeg-cjpeg
+        embed: true
+        codeSign: false
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+      - target: dietimage-png
+        embed: true
+        codeSign: false
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+      - target: dietimage-gif
+        embed: true
+        codeSign: false
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+      - target: dietimage-webp
+        embed: true
+        codeSign: false
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+      - target: dietimage-jpegcheck
+        embed: true
+        codeSign: false
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+      - target: dietimage-jxl
+        embed: true
+        codeSign: false
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+      - target: DietImageCLI
+        embed: true
+        codeSign: false
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.dietimage
+        # The app file is "Diet Image.app"; the Swift module keeps a space-free name.
+        PRODUCT_NAME: "Diet Image"
+        PRODUCT_MODULE_NAME: DietImage
+        INFOPLIST_FILE: DietImage/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/DietImage.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        LD_RUNPATH_SEARCH_PATHS: ["@executable_path/../Frameworks"]
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        ENABLE_PREVIEWS: NO
+        COMBINE_HIDPI_IMAGES: YES
+    postBuildScripts:
+      # Sparkle ships as a universal binary package; Diet Image is Apple silicon only, so drop the Intel
+      # slice from every Mach-O in the embedded framework and re-sign it inside out (the app is signed after).
+      - name: Thin Sparkle to arm64
+        basedOnDependencyAnalysis: false
+        shell: /bin/bash
+        script: |
+          set -euo pipefail
+          FW="${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Sparkle.framework"
+          [ -d "$FW" ] || { echo "error: Sparkle.framework is not embedded"; exit 1; }
+          thinned=0
+          while IFS= read -r -d '' f; do
+            if lipo -archs "$f" >/dev/null 2>&1 && lipo -archs "$f" | grep -qw x86_64; then
+              lipo -remove x86_64 "$f" -output "$f.arm64" && mv "$f.arm64" "$f"
+              thinned=1
+            fi
+          done < <(find "$FW/Versions" -type f -perm -u+x -print0)
+          if [ "$thinned" = 1 ] && [ "${CODE_SIGNING_ALLOWED:-YES}" = YES ]; then
+            sign() { codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" -o runtime ${OTHER_CODE_SIGN_FLAGS:-} "$@"; }
+            V="$FW/Versions/Current"
+            sign "$V/XPCServices/Installer.xpc"
+            sign --preserve-metadata=entitlements "$V/XPCServices/Downloader.xpc"
+            sign "$V/Autoupdate"
+            sign "$V/Updater.app"
+            sign "$FW"
+          fi
+      - name: Validate helpers
+        basedOnDependencyAnalysis: false
+        shell: /bin/bash
+        script: |
+          set -euo pipefail
+          FW="${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}"
+          while IFS= read -r -d '' f; do
+            archs="$(lipo -archs "$f" 2>/dev/null)" || continue
+            if [ "$archs" != arm64 ]; then echo "error: ${f#$FW/} is not arm64 only ($archs)"; exit 1; fi
+          done < <(find "$FW" -type f -perm -u+x -print0)
+          HELPERS="${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/Helpers"
+          for tool in mozjpeg-jpegtran mozjpeg-cjpeg dietimage-png dietimage-gif dietimage-webp dietimage-jpegcheck dietimage-jxl dietimage; do
+            if [ ! -x "${HELPERS}/${tool}" ]; then echo "error: missing helper ${tool}"; exit 1; fi
+            if [ "$(lipo -archs "${HELPERS}/${tool}")" != arm64 ]; then echo "error: ${tool} is not arm64 only"; exit 1; fi
+            if ! codesign --verify --strict "${HELPERS}/${tool}"; then echo "error: ${tool} signature invalid"; exit 1; fi
+          done
+          for tool in mozjpeg-jpegtran mozjpeg-cjpeg dietimage-png dietimage-gif dietimage-webp dietimage-jpegcheck dietimage-jxl; do
+            info="$(codesign -dv "${HELPERS}/${tool}" 2>&1)"
+            case "$info" in *runtime*) ;; *) echo "error: ${tool} lacks hardened runtime"; exit 1 ;; esac
+          done
+
+  DietImageCLI:
+    type: tool
+    platform: macOS
+    sources:
+      - path: DietImageCLI
+        excludes: ["Info.plist"]
+    dependencies:
+      - target: DietImageKit
+        embed: false
+        link: true
+    settings:
+      base:
+        PRODUCT_NAME: dietimage
+        PRODUCT_MODULE_NAME: DietImageCLI
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.dietimage.cli
+        INFOPLIST_FILE: DietImageCLI/Info.plist
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        LD_RUNPATH_SEARCH_PATHS: ["@executable_path/../Frameworks", "@executable_path"]
+        SKIP_INSTALL: YES
+
+  DietImageFinderExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: DietImageFinderExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.dietimage.quickaction
+        PRODUCT_NAME: DietImageQuickAction
+        INFOPLIST_FILE: DietImageFinderExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/Extension.entitlements
+        LD_RUNPATH_SEARCH_PATHS: ["@executable_path/../Frameworks", "@executable_path/../../../../Frameworks"]
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+
+  DietImageShareExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: DietImageShareExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.dietimage.share
+        PRODUCT_NAME: DietImageShare
+        INFOPLIST_FILE: DietImageShareExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/Extension.entitlements
+        LD_RUNPATH_SEARCH_PATHS: ["@executable_path/../Frameworks", "@executable_path/../../../../Frameworks"]
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+
+  # ---------------------------------------------------------------- tests
+  DietImageTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: DietImageTests
+    dependencies:
+      - target: DietImageKit
+      - target: mozjpeg-jpegtran
+        embed: false
+        link: false
+      - target: mozjpeg-cjpeg
+        embed: false
+        link: false
+      - target: dietimage-png
+        embed: false
+        link: false
+      - target: dietimage-gif
+        embed: false
+        link: false
+      - target: dietimage-webp
+        embed: false
+        link: false
+      - target: dietimage-jpegcheck
+        embed: false
+        link: false
+      - target: dietimage-jxl
+        embed: false
+        link: false
+      - target: DietImageCLI
+        embed: false
+        link: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.dietimage.tests
+        GENERATE_INFOPLIST_FILE: YES
+        LD_RUNPATH_SEARCH_PATHS: ["@loader_path/../Frameworks", "@executable_path/../Frameworks"]
+
+  DietImageUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - path: DietImageUITests
+    dependencies:
+      - target: DietImage
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.dietimage.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: DietImage
+
+schemes:
+  DietImage:
+    build:
+      targets:
+        DietImage: all
+        DietImageCLI: all
+        DietImageTests: [test]
+        DietImageUITests: [test]
+    run:
+      config: Debug
+      executable: DietImage
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - name: DietImageTests
+          parallelizable: false
+        - name: DietImageUITests
+          parallelizable: false
+    profile:
+      config: Release
+    archive:
+      config: Release
+  DietImageUnitTests:
+    build:
+      targets:
+        DietImageTests: [test]
+    test:
+      config: Debug
+      targets:
+        - name: DietImageTests
+          parallelizable: false
+  DietImageUITests:
+    build:
+      targets:
+        DietImage: [test]
+        DietImageUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - name: DietImageUITests
+          parallelizable: false
+  DietImageCLI:
+    build:
+      targets:
+        DietImageCLI: all
+    run:
+      config: Debug
+      executable: DietImageCLI

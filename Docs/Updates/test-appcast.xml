@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Offline test fixture showing the appcast format Diet Image expects.
+  It is NOT a real feed: the enclosure URL and signature are placeholders.
+  The real feed is served by Macloving
+  (https://macloving.app/api/v1/apps/dietimage/appcast.xml).
+-->
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Diet Image (local test)</title>
+    <item>
+      <title>1.0.1</title>
+      <sparkle:version>3</sparkle:version>
+      <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<p>Example release notes.</p>]]></description>
+      <enclosure url="https://updates.invalid/DietImage-1.0.1-3.zip" length="0"
+                 sparkle:edSignature="PLACEHOLDER-ED25519-SIGNATURE" type="application/octet-stream"/>
+    </item>
+    <item>
+      <title>1.1.0 preview</title>
+      <sparkle:channel>preview</sparkle:channel>
+      <sparkle:version>4</sparkle:version>
+      <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://updates.invalid/DietImage-1.1.0-4.zip" length="0"
+                 sparkle:edSignature="PLACEHOLDER-ED25519-SIGNATURE" type="application/octet-stream"/>
+    </item>
+  </channel>
+</rss>
