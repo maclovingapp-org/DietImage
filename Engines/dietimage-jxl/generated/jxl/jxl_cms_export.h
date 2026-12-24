@@ -1,4 +1,4 @@
-/* Generated for Diet Image: static-library build of libjxl 0.12.0
+/* Generated for Diet Image: static-library build of libjxl 0.13.0
  * (equivalent to CMake's generate_export_header with JXL_CMS_STATIC_DEFINE). */
 #ifndef JXL_CMS_EXPORT_H
 #define JXL_CMS_EXPORT_H

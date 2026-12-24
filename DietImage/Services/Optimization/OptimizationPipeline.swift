@@ -83,6 +83,14 @@ public struct OptimizationPipeline: Sendable {
             events(.analyzed(inspected))
             try Task.checkCancellation()
 
+            // A few bytes can declare billions of pixels; decoding those would
+            // exhaust the Mac's memory.
+            guard MemoryBudget.estimate(for: inspected) <= Int64(clamping: ProcessInfo.processInfo.physicalMemory) else {
+                throw ItemFailure(kind: .engineFailed,
+                                  message: "The image is too large for this Mac's memory (\(inspected.dimensionsDescription) pixels).",
+                                  recovery: "Resize or split it in an image editor first.")
+            }
+
             if let reason = skipReason(for: inspected, job: job) { return .skipped(reason, inspected) }
 
             // Private working directory; engines only ever see this copy. It is an
@@ -160,9 +168,16 @@ public struct OptimizationPipeline: Sendable {
                                                      candidate: chosen.candidate.url, plan: job.output, batchID: job.batchID,
                                                      policy: job.settings.metadata)
             case .saveBeside, .exportToFolder:
-                let destination = try plannedDestination(job: job, format: chosen.candidate.outputFormat)
-                commit = try committer.writeNew(candidate: chosen.candidate.url, destination: destination,
-                                                snapshot: snapshot, plan: job.output, policy: job.settings.metadata)
+                let tag = OutputPathPlanner.outputTag(batchID: job.batchID, source: job.sourceURL)
+                func planned() throws -> URL {
+                    try plannedDestination(job: job, format: chosen.candidate.outputFormat, tag: tag)
+                }
+                commit = try committer.writeNew(
+                    candidate: chosen.candidate.url, directory: try planned().deletingLastPathComponent(), tag: tag,
+                    snapshot: snapshot, plan: job.output, policy: job.settings.metadata) {
+                        let url = try planned()
+                        return (url, OutputPathPlanner.isReplaceableOutput(url, tag: tag))
+                    }
             }
             warnings += commit.warnings
             return .optimized(result(job: job, analysis: inspected, snapshot: snapshot, finalURL: commit.finalURL,
@@ -444,11 +459,12 @@ public struct OptimizationPipeline: Sendable {
         return .different(reason.isEmpty ? "exit \(output.exitCode ?? -1)" : reason)
     }
 
-    func plannedDestination(job: OptimizationJob, format: ImageFormat) throws -> URL {
+    func plannedDestination(job: OptimizationJob, format: ImageFormat, tag: String) throws -> URL {
+        let isPreviousOutput = { OutputPathPlanner.isReplaceableOutput($0, tag: tag) }
         switch job.output.mode {
         case .saveBeside:
             return try OutputPathPlanner.besideURL(for: job.sourceURL, suffix: job.output.suffix, outputFormat: format,
-                                                   collision: job.output.collision)
+                                                   collision: job.output.collision, isPreviousOutput: isPreviousOutput)
         case .exportToFolder:
             guard let root = job.output.exportRoot else {
                 throw ItemFailure(kind: .accessDenied, message: "No export folder is selected.",
@@ -456,7 +472,7 @@ public struct OptimizationPipeline: Sendable {
             }
             return try OutputPathPlanner.exportURL(for: job.sourceURL, root: root,
                                                    relativeDirectory: job.output.relativeDirectory, outputFormat: format,
-                                                   collision: job.output.collision)
+                                                   collision: job.output.collision, isPreviousOutput: isPreviousOutput)
         case .replaceSafely:
             return job.sourceURL
         }

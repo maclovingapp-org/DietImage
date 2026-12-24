@@ -4,7 +4,7 @@
 // Rules (see Docs/ReleaseProcess.md):
 //   MARKETING_VERSION        semantic version MAJOR.MINOR.PATCH
 //   CURRENT_PROJECT_VERSION  monotonically increasing integer build number
-MARKETING_VERSION = 2.2.0
+MARKETING_VERSION = 2.2.1
 CURRENT_PROJECT_VERSION = 4
 DIETIMAGE_UPDATE_CHANNEL = stable
 DIETIMAGE_BUILD_DATE = 2026-10-31

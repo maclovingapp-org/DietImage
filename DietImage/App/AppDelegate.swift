@@ -72,9 +72,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard alert.runModal() == .alertFirstButtonReturn else { return .terminateCancel }
         model.queue.stopAll()
         Task {
+            await model.queue.coordinator.cancelAll()
             // Give in-flight commits a moment to finish atomically.
             for _ in 0..<50 {
-                if await model.queue.coordinator.activeCount == 0 { break }
+                if await model.queue.coordinator.unfinishedCount == 0 { break }
                 try? await Task.sleep(for: .milliseconds(100))
             }
             await model.folders.endAllAccess()

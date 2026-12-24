@@ -3,7 +3,7 @@ mozjpeg-4.1.5.tar.gz https://github.com/mozilla/mozjpeg/archive/refs/tags/v4.1.5
 libwebp-1.6.0.tar.gz https://github.com/webmproject/libwebp/archive/refs/tags/v1.6.0.tar.gz libwebp
 zopfli-34db040b59e371d5191608de85f73521643934ec.tar.gz https://github.com/google/zopfli/archive/34db040b59e371d5191608de85f73521643934ec.tar.gz zopfli
 lodepng-ed6fe5825c6a4fbb7f58ab35a4231c7543cd452a.tar.gz https://github.com/lvandeve/lodepng/archive/ed6fe5825c6a4fbb7f58ab35a4231c7543cd452a.tar.gz lodepng
-libjxl-0.12.0.tar.gz https://github.com/libjxl/libjxl/archive/refs/tags/v0.12.0.tar.gz libjxl
+libjxl-0.13.0.tar.gz https://github.com/libjxl/libjxl/archive/refs/tags/v0.13.0.tar.gz libjxl
 highway-457c891775a7397bdb0376bb1031e6e027af1c48.tar.gz https://github.com/google/highway/archive/457c891775a7397bdb0376bb1031e6e027af1c48.tar.gz highway
-brotli-028fb5a23661f123017c060daa546b55cf4bde29.tar.gz https://github.com/google/brotli/archive/028fb5a23661f123017c060daa546b55cf4bde29.tar.gz brotli
+brotli-db24a98aed38a16de78cc05ca15cdd8dc2a0d92d.tar.gz https://github.com/google/brotli/archive/db24a98aed38a16de78cc05ca15cdd8dc2a0d92d.tar.gz brotli
 skcms-96d9171c94b937a1b5f0293de7309ac16311b722.tar.gz https://github.com/google/skcms/archive/96d9171c94b937a1b5f0293de7309ac16311b722.tar.gz skcms

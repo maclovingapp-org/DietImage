@@ -39,11 +39,13 @@ public actor RecoveryStore {
         }
     }
 
+    private func persist(_ record: RecoveryRecord) throws {
+        try AppPaths.ensureDirectory(recordsDirectory)
+        try JSONEncoder.recovery.encode(record).write(to: recordURL(record.id), options: .atomic)
+    }
+
     private func write(_ record: RecoveryRecord) {
-        do {
-            try AppPaths.ensureDirectory(recordsDirectory)
-            try JSONEncoder.recovery.encode(record).write(to: recordURL(record.id), options: .atomic)
-        } catch {
+        do { try persist(record) } catch {
             Log.recovery.error("Failed to persist recovery record: \(error.localizedDescription, privacy: .public)")
         }
     }
@@ -97,14 +99,19 @@ public actor RecoveryStore {
         let record = RecoveryRecord(id: id, batchID: batchID, originalPath: original.path(percentEncoded: false),
                                     fileName: original.lastPathComponent, storedFileName: storedName,
                                     originalSize: size, sha256: hash, bookmark: bookmark)
-        await register(record)
+        do { try await register(record) } catch {
+            // Without its record, an interrupted commit couldn't be undone.
+            try? FileManager.default.removeItem(at: directory)
+            throw ItemFailure(kind: .writeFailed, message: "Couldn't save a recovery record for the original.",
+                              recovery: "Free up disk space or switch to Save Beside. The original was not changed.")
+        }
         return record
     }
 
-    private func register(_ record: RecoveryRecord) {
+    private func register(_ record: RecoveryRecord) throws {
         loadIfNeeded()
+        try persist(record)
         records[record.id] = record
-        write(record)
     }
 
     public func markCommitted(_ id: UUID, optimizedSize: Int64, bookmark: Data?, trashedCopy: URL?) {

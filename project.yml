@@ -25,12 +25,12 @@ settings:
 packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
-    exactVersion: 2.10.0
+    exactVersion: 2.11.1
   # Macloving updates (Sparkle feed from macloving.app), "Report a Problem…", the About window.
   MaclovingKit:
     url: https://github.com/maclovingapp-org/macloving-kit
     # Exact, so a newer kit never changes the onboarding or About window unreviewed.
-    exactVersion: 0.8.1
+    exactVersion: 0.8.2
 
 targetTemplates:
   Engine:
@@ -216,7 +216,7 @@ targets:
         HEADER_SEARCH_PATHS: ["$(SRCROOT)/Vendor/libwebp/src"]
         USE_HEADERMAP: NO
 
-  # libjxl 0.12.0 with highway, brotli and skcms (sources: Engines/dietimage-jxl/library_sources.txt)
+  # libjxl 0.13.0 with highway, brotli and skcms (sources: Engines/dietimage-jxl/library_sources.txt)
   libjxl:
     type: library.static
     platform: macOS

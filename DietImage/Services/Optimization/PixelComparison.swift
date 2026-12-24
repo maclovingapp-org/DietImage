@@ -84,6 +84,7 @@ public enum PixelComparison {
             for row in 0..<left.height {
                 let l = (left.data + row * left.bytesPerRow).assumingMemoryBound(to: UInt16.self)
                 let r = (right.data + row * right.bytesPerRow).assumingMemoryBound(to: UInt16.self)
+                if memcmp(l, r, left.width * 8) == 0 { continue }
                 var rowTotal = 0
                 for x in 0..<left.width {
                     var pixelChanged = false
@@ -103,6 +104,7 @@ public enum PixelComparison {
         for row in 0..<left.height {
             let l = (left.data + row * left.bytesPerRow).assumingMemoryBound(to: UInt8.self)
             let r = (right.data + row * right.bytesPerRow).assumingMemoryBound(to: UInt8.self)
+            if memcmp(l, r, left.width * 4) == 0 { continue }
             var rowTotal = 0
             for x in 0..<left.width {
                 var pixelChanged = false
@@ -118,6 +120,21 @@ public enum PixelComparison {
         }
         return PixelDifference(maximum: Double(maximum), mean: total / Double(pixelCount * 4),
                                fractionChanged: Double(changed) / Double(max(1, pixelCount)))
+    }
+
+    /// True when colors tagged with `space` look the same tagged as sRGB. Names
+    /// can't be trusted: "Linear sRGB" profiles have a different tone curve.
+    static func rendersLikeSRGB(_ space: CGColorSpace) -> Bool {
+        guard space.model == .rgb, let sRGB = CGColorSpace(name: CGColorSpace.sRGB) else { return false }
+        let levels: [CGFloat] = [0, 0.1, 0.25, 0.5, 0.75, 1]
+        var samples = levels.map { [$0, $0, $0] }
+        for level in [0.5, 1] as [CGFloat] { samples += [[level, 0, 0], [0, level, 0], [0, 0, level]] }
+        return samples.allSatisfy { sample in
+            guard let color = CGColor(colorSpace: space, components: sample + [1]),
+                  let converted = color.converted(to: sRGB, intent: .relativeColorimetric, options: nil)?.components
+            else { return false }
+            return zip(sample, converted).allSatisfy { abs($0 - $1) <= 3.0 / 255 }
+        }
     }
 
     // MARK: - Structural similarity
@@ -215,9 +232,9 @@ public enum PixelComparison {
 
     /// Rasterizes SVG data with AppKit's SVG renderer at a bounded size.
     public static func renderSVG(_ data: Data, maximumSide: Int = 1024) -> CGImage? {
-        guard let image = NSImage(data: data) else { return nil }
+        guard !SVGMinifier.isNestedTooDeeply(data), let image = NSImage(data: data) else { return nil }
         var size = image.size
-        if size.width <= 0 || size.height <= 0 { size = CGSize(width: 300, height: 150) }
+        if !(size.width > 0 && size.height > 0 && size.width.isFinite && size.height.isFinite) { size = CGSize(width: 300, height: 150) }
         let scale = min(Double(maximumSide) / max(size.width, size.height), 4.0)
         let width = max(16, Int((size.width * scale).rounded()))
         let height = max(16, Int((size.height * scale).rounded()))

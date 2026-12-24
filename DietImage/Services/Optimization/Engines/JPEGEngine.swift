@@ -40,7 +40,9 @@ enum JPEGEngine {
         let segments = try JPEGSegments(data: sourceData)
         let sourceExif = segments.segments(of: .exif).first.flatMap { ExifSummary(app1Payload: $0.payload) }
         let mode = metadataMode(for: policy)
-        let isSRGBProfile = (analysis.colorProfileName ?? "").lowercased().contains("srgb")
+        // Coefficient checks don't cover color, so the profile itself must be sRGB.
+        let isSRGBProfile = iccProfileData(segments).flatMap { CGColorSpace(iccData: $0 as CFData) }
+            .map(PixelComparison.rendersLikeSRGB) ?? false
         let dropSRGBProfile = policy.colorProfile == .removeRedundantSRGB && analysis.hasEmbeddedProfile && isSRGBProfile
         let normalize = policy.orientation == .normalize && analysis.orientation != 1
             && orientationTransforms[analysis.orientation] != nil

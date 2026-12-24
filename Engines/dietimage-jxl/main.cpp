@@ -1,6 +1,6 @@
 // Part of Diet Image. Original implementation.
 //
-// dietimage-jxl: JPEG XL engine built on libjxl 0.12.0 (BSD-3-Clause).
+// dietimage-jxl: JPEG XL engine built on libjxl 0.13.0 (BSD-3-Clause).
 //
 //   transcode  <in.jpg> <out.jxl>   lossless JPEG recompression; the result is
 //                                   verified by rebuilding the JPEG from it and
@@ -34,7 +34,7 @@
 
 namespace {
 
-const char* kVersionLine = "dietimage-jxl 1.0.0 (libjxl 0.12.0)";
+const char* kVersionLine = "dietimage-jxl 1.0.0 (libjxl 0.13.0)";
 
 enum ExitCode { kExitOK = 0, kExitInternal = 1, kExitUsage = 2, kExitUnsupported = 3, kExitWrite = 5 };
 
@@ -149,6 +149,8 @@ Bytes transcodeJPEG(const Bytes& jpeg, const Options& o) {
   return finishEncoding(enc.get());
 }
 
+constexpr size_t kMaxBoxBytes = (size_t)256 << 20;
+
 struct Decoded {
   JxlBasicInfo info{};
   JxlPixelFormat format{};
@@ -259,6 +261,8 @@ Decoded decodeJXL(const Bytes& data, bool wantJPEG, bool wantPixels, bool wantBo
       case JXL_DEC_BOX_NEED_MORE_OUTPUT: {
         size_t remaining = JxlDecoderReleaseBoxBuffer(dec.get());
         size_t used = boxBuffer.size() - remaining;
+        // Brotli-compressed boxes can expand a few bytes into gigabytes.
+        if (boxBuffer.size() >= kMaxBoxBytes) throw EngineError(kExitUnsupported, "the metadata is too large");
         boxBuffer.resize(boxBuffer.size() * 2);
         JxlDecoderSetBoxBuffer(dec.get(), boxBuffer.data() + used, boxBuffer.size() - used);
         break;

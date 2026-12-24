@@ -176,7 +176,7 @@ enum TargetSizeEngine {
             // sRGB is what every decoder assumes without a profile; embedding it
             // would cost about 3 KB, which matters for small sizes.
             let analysis = context.analysis
-            let isSRGB = analysis.colorProfileName.map { $0.lowercased().contains("srgb") } ?? true
+            let isSRGB = image.colorSpace.map(PixelComparison.rendersLikeSRGB) ?? true
             if analysis.hasEmbeddedProfile && !isSRGB, let data = image.colorSpace?.copyICCData() as Data? {
                 let url = context.scratchURL("profile.icc")
                 try data.write(to: url)

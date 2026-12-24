@@ -785,10 +785,16 @@ struct FolderScanTests {
 @Suite("Command-line tool", .serialized)
 struct CLITests {
     var tool: URL { TestEnvironment.productsDirectory.appending(path: "dietimage") }
+    static let home = FileManager.default.temporaryDirectory
+        .appending(path: "DietImageTests/cli-home-\(UUID().uuidString.prefix(8))", directoryHint: .isDirectory)
 
     func run(_ arguments: [String]) async throws -> ProcessOutput {
-        try await ProcessRunner.run(ProcessRequest(executable: tool, arguments: arguments, timeout: .seconds(120),
-                                                   maximumCapturedBytes: 1 << 20))
+        var request = ProcessRequest(executable: tool, arguments: arguments, timeout: .seconds(120),
+                                     maximumCapturedBytes: 1 << 20)
+        // The tool isn't sandboxed: without its own home it would add test files
+        // to the recovery store and cache in the user's Library.
+        request.additionalEnvironment = ["CFFIXED_USER_HOME": Self.home.path]
+        return try await ProcessRunner.run(request)
     }
 
     @Test func versionHelpAndInvalidInput() async throws {

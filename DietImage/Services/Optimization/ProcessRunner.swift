@@ -9,6 +9,9 @@ public struct ProcessRequest: Sendable {
     public var workingDirectory: URL?
     public var timeout: Duration
     public var maximumCapturedBytes: Int
+    /// Added to the minimal environment. Tests use it to give the command-line
+    /// tool its own home folder.
+    var additionalEnvironment: [String: String] = [:]
 
     public init(executable: URL, arguments: [String], workingDirectory: URL? = nil, timeout: Duration = .seconds(300),
                 maximumCapturedBytes: Int = 64 * 1024) {
@@ -151,7 +154,7 @@ public enum ProcessRunner {
         let process = Process()
         process.executableURL = request.executable
         process.arguments = request.arguments
-        process.environment = environment
+        process.environment = environment.merging(request.additionalEnvironment) { _, added in added }
         let qos = engineQoS
         process.qualityOfService = qos
         if let directory = request.workingDirectory { process.currentDirectoryURL = directory }

@@ -207,6 +207,7 @@
 		50B16DDCA9FD9AD3EA6D5685 /* jdapimin.c in Sources */ = {isa = PBXBuildFile; fileRef = 4E80E153B59DD13F3E802DBD /* jdapimin.c */; };
 		516ABC61F714608254917875 /* TopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC58A2BE4EC1233D9660855 /* TopBar.swift */; };
 		525BF16834521D7C4589C17D /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97C5252E8372E91D66F1707E /* EmptyStateView.swift */; };
+		526B4D95A2582812FC0701BF /* SafetyRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00C9F4194920A559C42317A3 /* SafetyRegressionTests.swift */; };
 		52F21616214A12248ECD811D /* DietImageCLI in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = CCE5B5E4F0956297E2B32B41 /* DietImageCLI */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5314FDF0682DBB01D2EC42C4 /* backward_references_enc.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 4DF813C9696BA5981A3509C4 /* backward_references_enc.h */; };
 		534ADA13441DFD714E7568AE /* palette.c in Sources */ = {isa = PBXBuildFile; fileRef = EC6CE9F4B81207E0996CB8B7 /* palette.c */; };
@@ -905,6 +906,7 @@
 		006623DF3BF157EAB2903EE9 /* stage_blending.cc */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = stage_blending.cc; sourceTree = "<group>"; };
 		006C38E02A1B77757D14FC24 /* jcgray-neon.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "jcgray-neon.c"; sourceTree = "<group>"; };
 		006D216CB1F0CEF22E5DE12C /* stage_chroma_upsampling.cc */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = stage_chroma_upsampling.cc; sourceTree = "<group>"; };
+		00C9F4194920A559C42317A3 /* SafetyRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyRegressionTests.swift; sourceTree = "<group>"; };
 		00CE8A0D43F3D8938539B86B /* jcparam.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = jcparam.c; sourceTree = "<group>"; };
 		01924C48888CC9CF3B9197D2 /* dietimage-jpegcheck */ = {isa = PBXFileReference; includeInIndex = 0; path = "dietimage-jpegcheck"; sourceTree = BUILT_PRODUCTS_DIR; };
 		01C85D08FB37CE3B231A9078 /* buffer_dec.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = buffer_dec.c; sourceTree = "<group>"; };
@@ -1858,6 +1860,7 @@
 				79E3441504AA0D171AB3E021 /* FormatSnifferTests.swift */,
 				B2D8DFF6AEF515E24D121EB6 /* PerformanceTests.swift */,
 				13508ED2350C749CE5AC9588 /* PipelineIntegrationTests.swift */,
+				00C9F4194920A559C42317A3 /* SafetyRegressionTests.swift */,
 				F0B8EB14A1F219D696A285A2 /* UnitTests.swift */,
 			);
 			path = DietImageTests;
@@ -3346,6 +3349,7 @@
 				B52DC3C460F728FF91B4485E /* FormatSnifferTests.swift in Sources */,
 				38BFE97749BE5B01BF1E65F5 /* PerformanceTests.swift in Sources */,
 				B8C6B36A67878E5A3A6B4040 /* PipelineIntegrationTests.swift in Sources */,
+				526B4D95A2582812FC0701BF /* SafetyRegressionTests.swift in Sources */,
 				FDF46F0B0210780788A4E2EE /* TestSupport.swift in Sources */,
 				7AFDA3FDA5F223F25B144A09 /* UnitTests.swift in Sources */,
 			);
@@ -5252,7 +5256,7 @@
 			repositoryURL = "https://github.com/sparkle-project/Sparkle";
 			requirement = {
 				kind = exactVersion;
-				version = 2.10.0;
+				version = 2.11.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

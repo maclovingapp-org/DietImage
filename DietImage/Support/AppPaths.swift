@@ -41,6 +41,14 @@ public enum AppPaths {
     /// process is gone are removed.
     public static func cleanStaleWorkDirectories() {
         let manager = FileManager.default
+        // Copies handed to Shortcuts by "Optimize Images"; a day is ample for the
+        // shortcut to have used them.
+        let temporary = (try? manager.contentsOfDirectory(at: manager.temporaryDirectory,
+                                                          includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        for entry in temporary where entry.lastPathComponent.hasPrefix("DietImage-Intent-") {
+            let modified = (try? entry.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            if let modified, modified < Date().addingTimeInterval(-86_400) { try? manager.removeItem(at: entry) }
+        }
         guard let entries = try? manager.contentsOfDirectory(at: workRoot, includingPropertiesForKeys: nil) else { return }
         for entry in entries {
             let name = entry.lastPathComponent

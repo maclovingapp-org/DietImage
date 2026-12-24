@@ -2,7 +2,7 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-/// JPEG XL through the bundled `dietimage-jxl` engine (libjxl 0.12.0).
+/// JPEG XL through the bundled `dietimage-jxl` engine (libjxl 0.13.0).
 enum JXLEngine {
     static func effortArgument(_ effort: EffortLevel) -> String {
         switch effort {

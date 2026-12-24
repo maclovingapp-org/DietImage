@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import os
 
 /// Commits a validated candidate to its destination. Every path either leaves
 /// the previous valid file or the new valid file in place — never a partial one.
@@ -14,6 +15,15 @@ public struct AtomicFileCommitter: Sendable {
     }
 
     public let recoveryStore: RecoveryStore
+    /// Tests simulate a full or failing disk: called with the source and the bytes
+    /// written so far; a non-zero errno fails the in-place write there.
+    var inPlaceFault: (@Sendable (URL, Int) -> Int32)?
+    /// Moves a file to the Trash (replaced in tests).
+    var moveToTrash: @Sendable (URL) throws -> URL? = { url in
+        var resulting: NSURL?
+        try FileManager.default.trashItem(at: url, resultingItemURL: &resulting)
+        return resulting as URL?
+    }
 
     public init(recoveryStore: RecoveryStore = .shared) {
         self.recoveryStore = recoveryStore
@@ -46,9 +56,11 @@ public struct AtomicFileCommitter: Sendable {
         let record = try await recoveryStore.capture(original: original, batchID: batchID, expectedSHA256: sourceSHA256,
                                                      bookmark: preBookmark)
         var warnings: [ItemWarning] = []
+        var startedInPlace = false
         do {
             let inPlace = plan.preservation.hardlinks == .updateAllLinks && snapshot.linkCount > 1
             if inPlace {
+                startedInPlace = true
                 try writeInPlace(candidate: candidate, destination: original)
             } else {
                 do {
@@ -58,6 +70,7 @@ public struct AtomicFileCommitter: Sendable {
                     // The sandbox grants access to the file but not its folder:
                     // update the same file in place (the original is already in
                     // the recovery store, so this remains recoverable).
+                    startedInPlace = true
                     try writeInPlace(candidate: candidate, destination: original)
                 }
                 if snapshot.linkCount > 1 && !inPlace {
@@ -67,8 +80,17 @@ public struct AtomicFileCommitter: Sendable {
                 }
             }
         } catch {
-            // Nothing (or only an intact original) was replaced; drop the capture.
-            await recoveryStore.discard(record.id)
+            guard startedInPlace else {
+                // A swap replaces everything or nothing; drop the capture.
+                await recoveryStore.discard(record.id)
+                throw error
+            }
+            // An in-place write can stop part-way (full disk, I/O error). The saved
+            // copy is then the only good one: put it back, and drop it only once the
+            // original is verified intact.
+            guard await putBack(record, to: original, snapshot: snapshot, plan: plan, policy: policy) else {
+                throw Self.damagedFailure
+            }
             throw error
         }
         let restored = restoreAttributesWithNotes(on: original, snapshot: snapshot, plan: plan, policy: policy)
@@ -79,8 +101,9 @@ public struct AtomicFileCommitter: Sendable {
         let committedHash = try Hashing.sha256(of: original)
         guard candidateHash == committedHash else {
             // Should never happen; restore the original immediately.
-            try? restore(record: record, to: original)
-            await recoveryStore.discard(record.id)
+            guard await putBack(record, to: original, snapshot: snapshot, plan: plan, policy: policy) else {
+                throw Self.damagedFailure
+            }
             throw ItemFailure(kind: .writeFailed, message: "The written file didn't match the verified output.",
                               recovery: "The original was restored. Check the disk for errors.")
         }
@@ -96,6 +119,26 @@ public struct AtomicFileCommitter: Sendable {
         await recoveryStore.markCommitted(record.id, optimizedSize: finalSize, bookmark: bookmark, trashedCopy: trashed)
         return Commit(finalURL: original, finalSize: finalSize, recoveryRecordID: record.id, warnings: warnings,
                       notes: restored.notes)
+    }
+
+    static let damagedFailure = ItemFailure(
+        kind: .writeFailed, message: "The file couldn't be written completely.",
+        recovery: "The original is safe in Diet Image's recovery store and is put back the next time Diet Image opens.")
+
+    /// Makes sure the destination holds the original again after a failed commit.
+    /// Returns false, keeping the record pending for the next launch, if it can't.
+    func putBack(_ record: RecoveryRecord, to original: URL, snapshot: FileSnapshot, plan: OutputPlan,
+                 policy: MetadataPolicy) async -> Bool {
+        func isIntact() -> Bool { (try? Hashing.sha256(of: original)) == record.sha256 }
+        if !isIntact() {
+            // In place first, so other hard links to the file are repaired too.
+            try? writeInPlace(candidate: recoveryStoreURL(record), destination: original)
+            if !isIntact() { try? restore(record: record, to: original) }
+            guard isIntact() else { return false }
+            _ = restoreAttributes(on: original, snapshot: snapshot, plan: plan, policy: .keepAll)
+        }
+        await recoveryStore.discard(record.id)
+        return true
     }
 
     /// Writes into a temporary item on the same volume, then swaps it into place
@@ -141,7 +184,9 @@ public struct AtomicFileCommitter: Sendable {
         var written = 0
         let status: Int32 = data.withUnsafeBytes { buffer in
             while written < buffer.count {
-                let result = pwrite(descriptor, buffer.baseAddress! + written, buffer.count - written, off_t(written))
+                if let fault = inPlaceFault?(candidate, written), fault != 0 { return fault }
+                let result = pwrite(descriptor, buffer.baseAddress! + written,
+                                    min(buffer.count - written, 1 << 24), off_t(written))
                 if result < 0 {
                     if errno == EINTR { continue }
                     return errno
@@ -239,10 +284,37 @@ public struct AtomicFileCommitter: Sendable {
 
     // MARK: Save Beside / Export
 
-    public func writeNew(candidate: URL, destination: URL, snapshot: FileSnapshot, plan: OutputPlan,
-                         policy: MetadataPolicy) throws -> Commit {
+    /// Moves a file unless something exists at `to`. Returns 0 or an errno (EEXIST).
+    /// ExFAT, FAT and some network volumes have no exclusive rename; there an empty
+    /// file created with O_EXCL claims the name, and the rename then replaces it.
+    static func moveWithoutReplacing(_ from: UnsafePointer<CChar>, _ to: UnsafePointer<CChar>,
+                                     hasExclusiveRename: Bool = true) -> Int32 {
+        if hasExclusiveRename {
+            if renamex_np(from, to, UInt32(RENAME_EXCL)) == 0 { return 0 }
+            guard errno == ENOTSUP || errno == EINVAL else { return errno }
+        }
+        let descriptor = open(to, O_CREAT | O_EXCL | O_WRONLY, 0o600)
+        guard descriptor >= 0 else { return errno }
+        close(descriptor)
+        if rename(from, to) == 0 { return 0 }
+        let code = errno
+        unlink(to)
+        return code
+    }
+
+    /// Planning the name and moving the file into place happen under one lock, so
+    /// images finishing at the same moment can't be given the same name.
+    private static let namingLock = OSAllocatedUnfairLock()
+
+    /// - Parameters:
+    ///   - directory: the folder `destination` is in.
+    ///   - tag: identifies the batch and source in the output marker.
+    ///   - destination: picks the final name; `replacesPrevious` allows replacing
+    ///     an earlier output there. Any other existing file is never replaced.
+    func writeNew(candidate: URL, directory: URL, tag: String, snapshot: FileSnapshot, plan: OutputPlan,
+                  policy: MetadataPolicy,
+                  destination plannedDestination: () throws -> (url: URL, replacesPrevious: Bool)) throws -> Commit {
         let manager = FileManager.default
-        let directory = destination.deletingLastPathComponent()
         if plan.mode == .exportToFolder {
             do { try manager.createDirectory(at: directory, withIntermediateDirectories: true) } catch {
                 throw ItemFailure(kind: .accessDenied, message: "Couldn't create the export folder.",
@@ -251,7 +323,7 @@ public struct AtomicFileCommitter: Sendable {
         }
         // Stage next to the destination, then move into place with an exclusive
         // rename so an existing file is never clobbered by accident.
-        let staged = directory.appending(path: ".\(destination.lastPathComponent).dietimage-\(UUID().uuidString.prefix(8))")
+        let staged = directory.appending(path: ".dietimage-\(UUID().uuidString)")
         do {
             try copyData(from: candidate, to: staged)
         } catch let failure as ItemFailure {
@@ -263,14 +335,26 @@ public struct AtomicFileCommitter: Sendable {
             throw failure
         }
         var warnings: [ItemWarning] = []
-        let overwriting = OutputPathPlanner.defaultExists(destination)
-        let renameStatus: Int32 = staged.withUnsafeFileSystemRepresentation { from in
-            destination.withUnsafeFileSystemRepresentation { to in
-                overwriting ? rename(from!, to!) : renamex_np(from!, to!, UInt32(RENAME_EXCL))
+        OutputPathPlanner.markAsOutput(staged, tag: tag)
+        let destination: URL
+        let code: Int32
+        do {
+            (destination, code) = try Self.namingLock.withLockUnchecked {
+                let (url, replaces) = try plannedDestination()
+                let status: Int32 = staged.withUnsafeFileSystemRepresentation { from in
+                    url.withUnsafeFileSystemRepresentation { to in
+                        guard let from, let to else { return EINVAL }
+                        if replaces { return rename(from, to) == 0 ? 0 : errno }
+                        return Self.moveWithoutReplacing(from, to)
+                    }
+                }
+                return (url, status)
             }
+        } catch {
+            try? manager.removeItem(at: staged)
+            throw error
         }
-        guard renameStatus == 0 else {
-            let code = errno
+        guard code == 0 else {
             try? manager.removeItem(at: staged)
             if code == EEXIST {
                 throw ItemFailure(kind: .writeFailed, message: "A file with the output name appeared meanwhile.",
@@ -278,10 +362,10 @@ public struct AtomicFileCommitter: Sendable {
             }
             throw FileSnapshot.posixFailure(code, url: destination)
         }
-        OutputPathPlanner.markAsOutput(destination)
         if plan.preservation.permissions { chmod(destination.path, snapshot.mode & ~mode_t(S_ISUID | S_ISGID)) }
         if plan.preservation.finderTagsAndAttributes {
-            let filtered = ExtendedAttributes.filtered(snapshot.extendedAttributes, policy: policy.extendedAttributes)
+            var filtered = ExtendedAttributes.filtered(snapshot.extendedAttributes, policy: policy.extendedAttributes)
+            filtered[OutputPathPlanner.outputMarkerAttribute] = nil
             if !ExtendedAttributes.write(filtered, to: destination).isEmpty {
                 warnings.append(ItemWarning(kind: .attributesNotPreserved, message: "Some extended attributes weren't copied."))
             }
@@ -292,8 +376,18 @@ public struct AtomicFileCommitter: Sendable {
 
     // MARK: Revert
 
-    /// Restores the recorded original byte-for-byte to `destination`.
+    /// Restores the recorded original byte-for-byte to `destination`. If the file
+    /// was edited after Diet Image optimized it, that newer version goes to the
+    /// Trash first.
     public func revert(record: RecoveryRecord, destination: URL) async throws {
+        if record.status == .committed, let optimizedSize = record.optimizedSize,
+           let size = try? FileSnapshot.size(of: destination), size != optimizedSize,
+           (try? Hashing.sha256(of: destination)) != record.sha256 {
+            do { _ = try trashCopy(of: destination, named: destination.lastPathComponent) } catch {
+                throw ItemFailure(kind: .writeFailed, message: "The file was changed after it was optimized, and the newer version couldn't be moved to the Trash.",
+                                  recovery: "Nothing was reverted. Save a copy of the newer version, then revert again.")
+            }
+        }
         try restore(record: record, to: destination)
         let restoredHash = try Hashing.sha256(of: destination)
         guard restoredHash == record.sha256 else {
@@ -326,14 +420,15 @@ public struct AtomicFileCommitter: Sendable {
     }
 
     func trashCopy(of record: RecoveryRecord) async throws -> URL? {
-        let stored = recoveryStoreURL(record)
+        try trashCopy(of: recoveryStoreURL(record), named: record.fileName)
+    }
+
+    func trashCopy(of file: URL, named name: String) throws -> URL? {
         let staging = AppPaths.workRoot.appending(path: "trash-\(UUID().uuidString)")
         try AppPaths.ensureDirectory(staging)
         defer { try? FileManager.default.removeItem(at: staging) }
-        let copy = staging.appending(path: record.fileName)
-        try copyData(from: stored, to: copy)
-        var resulting: NSURL?
-        try FileManager.default.trashItem(at: copy, resultingItemURL: &resulting)
-        return resulting as URL?
+        let copy = staging.appending(path: name)
+        try copyData(from: file, to: copy)
+        return try moveToTrash(copy)
     }
 }

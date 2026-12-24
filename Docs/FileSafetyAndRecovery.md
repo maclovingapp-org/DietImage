@@ -39,6 +39,9 @@ original is never permanently deleted as part of optimization.
      has access to the file (not its folder), the file's contents are rewritten
      in place (`pwrite` + `F_FULLFSYNC`). The original is already in the recovery
      store, so this path is recoverable rather than atomic; see crash recovery.
+     If the write stops part-way (full disk, I/O error), the original is put
+     back from the recovery store at once. The stored copy is deleted only after
+     the file is verified intact; otherwise it stays `pending` for the next launch.
    * **Hard links:** with the default "Update every hard link", a file with more
      than one link is rewritten in place so every link sees the optimized data.
      "Replace only this path" swaps atomically and reports that other links keep
@@ -62,13 +65,17 @@ original is never permanently deleted as part of optimization.
   it can never be empty or contain path separators), collisions resolved by
   numbering (`photo.min 2.jpg`), skipping, or replacing a previous Diet Image
   output. Only files carrying Diet Image's output marker attribute can be
-  replaced, so an original is never overwritten by a collision.
+  replaced, so an original is never overwritten by a collision. The marker names
+  the batch and source, so images of one batch that map to the same name
+  (`photo.png` and `photo.jpg` to WebP) keep separate outputs.
 * Export mirrors the relative folder structure of the folder the user added.
   Relative paths are normalized and any `..` or absolute component is rejected
   (path traversal is impossible).
 * Outputs are staged as hidden files in the destination folder and moved into
   place with `renamex_np(RENAME_EXCL)`, so an existing file is never clobbered
   by accident and no partial output is ever visible under the final name.
+  Volumes without exclusive renames (ExFAT, FAT, some network shares) use an
+  empty placeholder created with `O_EXCL` to claim the name first.
 
 ## Recovery store
 
@@ -78,7 +85,8 @@ original is never permanently deleted as part of optimization.
   queue with **Image ▸ Revert to Original** or from the inspector.
 * **Revert** restores the stored bytes through the same atomic path and then
   verifies the restored file's SHA-256 equals the recorded original hash
-  (byte-for-byte restoration; unit-tested).
+  (byte-for-byte restoration; unit-tested). If the file was edited after it was
+  optimized, that newer version is moved to the Trash first.
 * **Retention:** records older than the configured age (1–30 days, default 7)
   are removed first; then the oldest are removed until the store fits the size
   limit (512 MB–10 GB, default 2 GB). Records that are `pending` and records of

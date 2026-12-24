@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Native SVG optimizer. It parses with external entity loading disabled,
 /// refuses documents that reference external resources, and applies only
@@ -50,7 +51,9 @@ public enum SVGMinifier {
         "http://www.vectornator.io",
     ]
 
-    static let whitespaceSensitive: Set<String> = ["text", "tspan", "textPath", "style", "script", "title", "desc", "pre"]
+    static let whitespaceSensitive: Set<String> = ["text", "tspan", "textPath", "style", "script", "title", "desc", "pre",
+                                                    // HTML inside: spaces between inline elements matter.
+                                                    "foreignObject"]
     static let colorAttributes: Set<String> = ["fill", "stroke", "stop-color", "flood-color", "lighting-color", "color"]
     static let numericAttributes: Set<String> = ["x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "width",
                                                   "height", "stroke-width", "opacity", "fill-opacity", "stroke-opacity",
@@ -61,6 +64,54 @@ public enum SVGMinifier {
     /// Rejects DTD entity declarations (billion-laughs / XXE vectors).
     public static func containsEntityDeclarations(_ text: String) -> Bool {
         text.range(of: "<!ENTITY", options: .caseInsensitive) != nil
+    }
+
+    /// Deepest element nesting accepted (libxml2's own default). The XML and SVG
+    /// frameworks recurse per level, so thousands of levels overflow the stack.
+    static let maximumDepth = 256
+
+    /// Checks nesting on the raw bytes, before any recursive parser sees them.
+    static func isNestedTooDeeply(_ data: Data) -> Bool {
+        data.withUnsafeBytes { bytes -> Bool in
+            let end = bytes.count
+            var index = 0, depth = 0
+            func skip(past terminator: StaticString) {
+                let length = terminator.utf8CodeUnitCount
+                while index + length <= end, memcmp(bytes.baseAddress! + index, terminator.utf8Start, length) != 0 { index += 1 }
+                index = min(end, index + length)
+            }
+            func starts(with prefix: StaticString) -> Bool {
+                index + prefix.utf8CodeUnitCount <= end
+                    && memcmp(bytes.baseAddress! + index, prefix.utf8Start, prefix.utf8CodeUnitCount) == 0
+            }
+            while index < end {
+                guard bytes[index] == UInt8(ascii: "<") else { index += 1; continue }
+                if starts(with: "<!--") { skip(past: "-->"); continue }
+                if starts(with: "<![CDATA[") { skip(past: "]]>"); continue }
+                if starts(with: "<?") { skip(past: "?>"); continue }
+                if starts(with: "</") { depth -= 1; skip(past: ">"); continue }
+                let isElement = !starts(with: "<!")
+                index += 1
+                var quote: UInt8 = 0, previous: UInt8 = 0
+                while index < end {
+                    let byte = bytes[index]
+                    index += 1
+                    if quote != 0 {
+                        if byte == quote { quote = 0 }
+                    } else if byte == UInt8(ascii: "\"") || byte == UInt8(ascii: "'") {
+                        quote = byte
+                    } else if byte == UInt8(ascii: ">") {
+                        break
+                    }
+                    previous = byte
+                }
+                if isElement, previous != UInt8(ascii: "/") {
+                    depth += 1
+                    if depth > maximumDepth { return true }
+                }
+            }
+            return false
+        }
     }
 
     /// True when the document references anything outside itself.
@@ -108,6 +159,7 @@ public enum SVGMinifier {
             throw MinifyError.malformed("unsupported text encoding")
         }
         if containsEntityDeclarations(text) { throw MinifyError.entityDeclarations }
+        if isNestedTooDeeply(data) { throw MinifyError.malformed("elements are nested too deeply") }
         let document: XMLDocument
         do {
             document = try XMLDocument(data: data, options: [.nodeLoadExternalEntitiesNever, .nodePreserveCDATA,
@@ -121,7 +173,24 @@ public enum SVGMinifier {
 
     // MARK: - Minification
 
+    /// Runs on its own thread: `process` recurses per nesting level, and the
+    /// 512 KB stacks of Swift's concurrency threads don't fit `maximumDepth` levels.
     public static func minify(_ data: Data, options: Options, keepCopyright: Bool = false) throws -> Data {
+        let result = OSAllocatedUnfairLock<Result<Data, any Error>?>(initialState: nil)
+        let done = DispatchSemaphore(value: 0)
+        let thread = Thread {
+            let outcome = Result { try autoreleasepool { try minifyRecursively(data, options: options, keepCopyright: keepCopyright) } }
+            result.withLock { $0 = outcome }
+            done.signal()
+        }
+        thread.stackSize = 16 << 20
+        thread.qualityOfService = Thread.current.qualityOfService
+        thread.start()
+        done.wait()
+        return try result.withLock { $0 }!.get()
+    }
+
+    private static func minifyRecursively(_ data: Data, options: Options, keepCopyright: Bool) throws -> Data {
         let document = try parse(data)
         if hasExternalReferences(document) { throw MinifyError.externalReferences }
         guard let root = document.rootElement() else { throw MinifyError.notSVG }
@@ -424,8 +493,8 @@ public enum SVGAnalyzer {
             analysis.hasExternalReferences = SVGMinifier.hasExternalReferences(document)
             if let root = document.rootElement() {
                 let size = intrinsicSize(root)
-                analysis.pixelWidth = Int(size.width.rounded())
-                analysis.pixelHeight = Int(size.height.rounded())
+                analysis.pixelWidth = Int(min(size.width.rounded(), 1_000_000_000))
+                analysis.pixelHeight = Int(min(size.height.rounded(), 1_000_000_000))
                 let text = root.xmlString
                 if text.contains("<metadata") || text.contains("<!--") { analysis.presentMetadata.insert(.commentsAndHistory) }
                 if text.contains("dc:rights") || text.contains("dc:creator") { analysis.presentMetadata.insert(.copyrightAndAuthorship) }
@@ -446,14 +515,14 @@ public enum SVGAnalyzer {
             guard let text = root.attribute(forName: name)?.stringValue?.trimmingCharacters(in: .whitespaces),
                   !text.hasSuffix("%") else { return nil }
             let number = text.prefix { $0.isNumber || $0 == "." || $0 == "-" }
-            return Double(number)
+            return Double(number).flatMap { $0.isFinite ? $0 : nil }
         }
         if let width = length("width"), let height = length("height"), width > 0, height > 0 {
             return CGSize(width: width, height: height)
         }
         if let viewBox = root.attribute(forName: "viewBox")?.stringValue {
             let parts = viewBox.split(whereSeparator: { $0 == " " || $0 == "," }).compactMap { Double($0) }
-            if parts.count == 4, parts[2] > 0, parts[3] > 0 { return CGSize(width: parts[2], height: parts[3]) }
+            if parts.count == 4, parts[2] > 0, parts[3] > 0, parts[2].isFinite, parts[3].isFinite { return CGSize(width: parts[2], height: parts[3]) }
         }
         return CGSize(width: 300, height: 150)
     }

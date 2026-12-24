@@ -6,6 +6,14 @@ moves the Unreleased section under the new version automatically.
 
 ## [Unreleased]
 
+## [2.2.1] — 2026-12-24
+
+- Important security fix: a crafted JPEG XL file could run code through an outdated decoder. Please update.
+- If saving over an original stops partway, for example on a full disk, your original is put back.
+- Save Beside and Export work on ExFAT and FAT drives.
+- Images in the same batch no longer overwrite each other's results.
+- JPEGs with a linear colour profile keep their colours.
+
 ## [2.2.0] — 2026-12-19
 
 - A new app icon: a dial over a photo, in brighter green glass.

@@ -2,7 +2,7 @@
 # Part of DietImage. Original implementation.
 #
 # Standalone build of dietimage-jxl with the same inputs as the Xcode
-# targets: the sources in library_sources.txt (libjxl 0.12.0 with highway,
+# targets: the sources in library_sources.txt (libjxl 0.13.0 with highway,
 # brotli and skcms) compiled as a static library, plus this directory's engine
 # and Vendor/lodepng for PNG input. C/C++17, -O2, arm64.
 #

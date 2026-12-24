@@ -265,8 +265,10 @@ public actor MemoryBudget {
     /// Estimated peak bytes: two decoded frames at 8 bytes/pixel for comparison
     /// plus engine working memory.
     public static func estimate(for analysis: ImageAnalysis) -> Int64 {
-        let pixels = Int64(max(1, analysis.pixelCount))
-        let perPixel: Int64 = analysis.hasAlpha || analysis.bitsPerComponent > 8 ? 8 : 4
-        return pixels * perPixel * 3 + 16 * 1024 * 1024
+        // SVGs are only ever rendered at up to 1024 pixels a side.
+        let pixels = analysis.format == .svg ? 1024 * 1024 : Double(max(1, analysis.pixelWidth)) * Double(max(1, analysis.pixelHeight))
+        let perPixel: Double = analysis.hasAlpha || analysis.bitsPerComponent > 8 ? 8 : 4
+        // Header dimensions can be any 32-bit numbers, so stay clear of overflow.
+        return Int64(min(pixels * perPixel * 3 + 16 * 1024 * 1024, 1e18))
     }
 }

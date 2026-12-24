@@ -1,4 +1,4 @@
-Sparkle 2.10.0 — https://github.com/sparkle-project/Sparkle
+Sparkle 2.11.1 — https://github.com/sparkle-project/Sparkle
 
 Copyright (c) 2006-2013 Andy Matuschak.
 Copyright (c) 2009-2013 Elgato Systems GmbH.

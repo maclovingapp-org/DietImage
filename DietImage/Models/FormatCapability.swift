@@ -162,7 +162,7 @@ public struct FormatCapability: Sendable, Identifiable {
             stripsSelectedMetadata: .limited("Exif and XMP boxes are kept or removed as a group; metadata inside JPEG reconstruction data is always kept so the original JPEG can be rebuilt."),
             conversionTargets: [.jpeg, .png, .webp],
             safeInPlaceReplacement: .yes,
-            engines: ["dietimage-jxl (libjxl 0.12.0)"]
+            engines: ["dietimage-jxl (libjxl 0.13.0)"]
         ),
     ]
 

@@ -1,4 +1,4 @@
-Brotli (commit 028fb5a23661f123017c060daa546b55cf4bde29) — https://github.com/google/brotli
+Brotli (commit db24a98aed38a16de78cc05ca15cdd8dc2a0d92d) — https://github.com/google/brotli
 
 ===== LICENSE =====
 Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.

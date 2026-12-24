@@ -18,7 +18,7 @@ engines are separate, bundled, code-signed executables.
 | `dietimage-png` | Tool | Original PNG optimizer + quantizer on lodepng and Zopfli. |
 | `dietimage-gif` | Tool | Original GIF optimizer. |
 | `dietimage-webp` | Tool | Front end on the `libwebp` static library. |
-| `dietimage-jxl` | Tool | Front end on the `libjxl` static library (libjxl 0.12.0 with Highway, Brotli and skcms; sources listed in `Engines/dietimage-jxl/library_sources.txt`). |
+| `dietimage-jxl` | Tool | Front end on the `libjxl` static library (libjxl 0.13.0 with Highway, Brotli and skcms; sources listed in `Engines/dietimage-jxl/library_sources.txt`). |
 | `DietImageTests` | Swift Testing bundle | Unit, integration, CLI and validation tests; runs against the built engines. |
 | `DietImageUITests` | XCUITest bundle | Launch/onboarding/window tests. |
 

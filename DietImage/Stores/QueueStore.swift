@@ -142,7 +142,9 @@ final class QueueStore {
     let coordinator: OptimizationCoordinator
     let resources: AdaptiveResourceController
     let memory: MemoryBudget
-    private var largeFolderContinuation: CheckedContinuation<Bool, Never>?
+    /// Folders waiting for an answer; the first one is shown. Several folders can
+    /// be scanned at once.
+    private var largeFolderQuestions: [(prompt: LargeFolderPrompt, answer: CheckedContinuation<Bool, Never>)] = []
     private var isPumping = false
     private var needsAnotherPump = false
     private var nextOrder = 0
@@ -399,21 +401,33 @@ final class QueueStore {
 
     private func confirmLargeFolder(name: String, count: Int, activityID: UUID) async -> Bool {
         if let index = scans.firstIndex(where: { $0.id == activityID }) { scans[index].isWaitingForConfirmation = true }
-        largeFolderPrompt = LargeFolderPrompt(folderName: name, count: count)
-        let answer = await withCheckedContinuation { continuation in largeFolderContinuation = continuation }
+        let prompt = LargeFolderPrompt(folderName: name, count: count)
+        let answer = await withCheckedContinuation { continuation in
+            largeFolderQuestions.append((prompt, continuation))
+            if largeFolderQuestions.count == 1 { largeFolderPrompt = prompt }
+        }
         if let index = scans.firstIndex(where: { $0.id == activityID }) { scans[index].isWaitingForConfirmation = false }
         return answer
     }
 
     func answerLargeFolderPrompt(continueScanning: Bool) {
+        // The alert also calls this when it closes, after the button's own call.
+        guard largeFolderPrompt != nil, !largeFolderQuestions.isEmpty else { return }
         largeFolderPrompt = nil
-        largeFolderContinuation?.resume(returning: continueScanning)
-        largeFolderContinuation = nil
+        largeFolderQuestions.removeFirst().answer.resume(returning: continueScanning)
+        guard !largeFolderQuestions.isEmpty else { return }
+        Task {
+            // Let the first alert close before the next one appears.
+            try? await Task.sleep(for: .milliseconds(400))
+            if largeFolderPrompt == nil { largeFolderPrompt = largeFolderQuestions.first?.prompt }
+        }
     }
 
     func cancelScans() {
         scanTasks.values.forEach { $0.cancel() }
-        answerLargeFolderPrompt(continueScanning: false)
+        largeFolderPrompt = nil
+        largeFolderQuestions.forEach { $0.answer.resume(returning: false) }
+        largeFolderQuestions.removeAll()
     }
 
     // MARK: Running

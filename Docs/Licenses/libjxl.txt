@@ -1,4 +1,4 @@
-libjxl 0.12.0 — https://github.com/libjxl/libjxl
+libjxl 0.13.0 — https://github.com/libjxl/libjxl
 
 ===== LICENSE =====
 Copyright (c) the JPEG XL Project Authors.

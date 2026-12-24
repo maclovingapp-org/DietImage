@@ -52,6 +52,9 @@ public enum PresetResolver {
 /// free capacity and launches the next job in its own order.
 public actor OptimizationCoordinator {
     private var running: [UUID: Task<Void, Never>] = [:]
+    /// Cancelled jobs whose task hasn't returned yet (an engine is being stopped,
+    /// or a commit is being completed).
+    private var stopping: [UUID: Task<Void, Never>] = [:]
     private let pipeline: OptimizationPipeline
     public nonisolated let resources: AdaptiveResourceController
 
@@ -61,16 +64,19 @@ public actor OptimizationCoordinator {
     }
 
     public var activeCount: Int { running.count }
+    /// Jobs that may still touch files, including cancelled ones.
+    public var unfinishedCount: Int { running.count + stopping.count }
 
     public func availableSlots() -> Int {
         max(0, resources.policy.maxConcurrentJobs - running.count)
     }
 
-    /// Starts a job if a slot is free. Returns false when at capacity.
+    /// Starts a job if a slot is free. Returns false when at capacity, or while an
+    /// earlier, cancelled run of the same item is still winding down.
     @discardableResult
     public func launch(_ job: OptimizationJob, events: @escaping @Sendable (JobEvent) -> Void,
                        completion: @escaping @Sendable (JobOutcome) -> Void) -> Bool {
-        guard running[job.itemID] == nil, availableSlots() > 0 else { return false }
+        guard running[job.itemID] == nil, stopping[job.itemID] == nil, availableSlots() > 0 else { return false }
         let pipeline = self.pipeline
         // Hashing, decoding and validation follow the same priority as the engines.
         let priority: TaskPriority = resources.policy.isInteractive ? .userInitiated : .utility
@@ -85,17 +91,19 @@ public actor OptimizationCoordinator {
 
     private func finished(_ id: UUID) {
         running[id] = nil
+        stopping[id] = nil
     }
 
     /// Cancels one running job. The slot is released immediately; the child
     /// process is terminated asynchronously.
     public func cancel(_ id: UUID) {
-        running.removeValue(forKey: id)?.cancel()
+        guard let task = running.removeValue(forKey: id) else { return }
+        stopping[id] = task
+        task.cancel()
     }
 
     public func cancelAll() {
-        for task in running.values { task.cancel() }
-        running.removeAll()
+        for id in Array(running.keys) { cancel(id) }
     }
 }
 

@@ -54,7 +54,10 @@ public struct ImageAnalysis: Sendable, Hashable, Codable {
     }
 
     public var isAnimated: Bool { frameCount > 1 && (format == .gif || format == .png || format == .webp || format == .avif || format == .heic) }
-    public var pixelCount: Int { pixelWidth * pixelHeight }
+    public var pixelCount: Int {
+        let (count, overflow) = pixelWidth.multipliedReportingOverflow(by: pixelHeight)
+        return overflow ? .max : count
+    }
     public var dimensionsDescription: String { pixelWidth > 0 ? "\(pixelWidth) × \(pixelHeight)" : "–" }
 }
 
